@@ -1,0 +1,20 @@
+[functions]
+  included_files = ["book.html"]
+
+[[redirects]]
+  from = "/sitemap.xml"
+  to = "/.netlify/functions/sitemap"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/book.html"
+  to = "/.netlify/functions/book-preview"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/book"
+  to = "/.netlify/functions/book-preview"
+  status = 200
+  force = true

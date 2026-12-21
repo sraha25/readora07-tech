@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/webp" href="logo2.webp">
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Readora Admin Panel</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="styles-admin.css?v=10">
+    <script src="security-utils.js"></script>
+    <meta name="description" content="Readora administration dashboard.">
+    <meta property="og:title" content="Admin Panel — Readora">
+    <meta property="og:description" content="Readora administration dashboard.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="logo2.webp">
+    <link rel="stylesheet" href="readora-theme.css">
+    <script src="readora-store.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1><i class="fa-solid fa-shield-halved"></i> Readora Admin Panel</h1>
+    <p>Manage sellers, books, publications, categories, authors, reviews &amp; order verification</p>
+  </div>
+  <div class="admin-header-actions" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <button class="btn btn-light admin-header-logout" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+    <button type="button" id="adminMenuToggle" class="admin-menu-toggle" aria-label="Toggle admin sections" aria-expanded="false" onclick="toggleAdminMobileMenu()"><i class="fa-solid fa-bars"></i></button>
+  </div>
+</header>
+
+<main>
+  <!-- Single unified stats + tab navigation row -->
+  <div id="adminDrawerBackdrop" class="admin-drawer-backdrop" onclick="closeAdminMobileMenu()"></div>
+  <div class="nav-cards">
+    <div class="admin-drawer-head">
+      <span><i class="fa-solid fa-shield-halved"></i> Admin Menu</span>
+      <button type="button" class="admin-drawer-close" aria-label="Close menu" onclick="closeAdminMobileMenu()">&times;</button>
+    </div>
+    <button class="nav-card active" id="tabSellers" onclick="showTab('sellers')"><div class="nav-ico"><i class="fa-solid fa-store"></i></div><div><strong id="statSellers">…</strong><span>Sellers</span></div></button>
+    <button class="nav-card" id="tabBooks" onclick="showTab('books')"><div class="nav-ico"><i class="fa-solid fa-book"></i></div><div><strong id="statBooks">…</strong><span>Books</span></div></button>
+    <button class="nav-card" id="tabPubs" onclick="showTab('pubs')"><div class="nav-ico"><i class="fa-solid fa-building"></i></div><div><strong id="statPubs">…</strong><span>Publications</span></div></button>
+    <button class="nav-card" id="tabCats" onclick="showTab('cats')"><div class="nav-ico"><i class="fa-solid fa-layer-group"></i></div><div><strong id="statCats">…</strong><span>Categories</span></div></button>
+    <button class="nav-card" id="tabAuthors" onclick="showTab('authors')"><div class="nav-ico"><i class="fa-solid fa-feather"></i></div><div><strong id="statAuthors">…</strong><span>Authors</span></div></button>
+    <button class="nav-card" id="tabReviews" onclick="showTab('reviews')"><div class="nav-ico"><i class="fa-solid fa-comments"></i></div><div><strong id="statReviews">…</strong><span>Reviews</span></div></button>
+    <button class="nav-card" id="tabOrder" onclick="showTab('order')"><div class="nav-ico"><i class="fa-solid fa-receipt"></i></div><div><strong>Verify</strong><span>Order Verifier</span></div></button>
+    <button class="nav-card" id="tabConfirmOrder" onclick="showTab('confirmOrder')"><div class="nav-ico"><i class="fa-solid fa-bag-shopping"></i></div><div><strong id="statConfirmedOrders">0</strong><span>Confirm Order</span></div></button>
+    <button class="nav-card" id="tabDeliveries" onclick="showTab('deliveries')"><div class="nav-ico"><i class="fa-solid fa-truck-fast"></i></div><div><strong id="statDeliveries">0</strong><span>Deliveries</span></div></button>
+    <button class="nav-card" id="tabPins" onclick="showTab('pins')"><div class="nav-ico"><i class="fa-solid fa-map-pin"></i></div><div><strong id="statPins">…</strong><span>Seller PINs</span></div></button>
+    <button class="nav-card" id="tabMap" onclick="showTab('map')"><div class="nav-ico"><i class="fa-solid fa-route"></i></div><div><strong id="statMap">700127</strong><span>Pickup Map</span></div></button>
+    <button class="nav-card" id="tabOffers" onclick="showTab('offers')"><div class="nav-ico"><i class="fa-solid fa-tags"></i></div><div><strong id="statOffers">…</strong><span>Offers</span></div></button>
+    <button class="nav-card" id="tabCoupons" onclick="showTab('coupons')"><div class="nav-ico"><i class="fa-solid fa-ticket"></i></div><div><strong id="statCoupons">…</strong><span>Coupons</span></div></button>
+    <button class="nav-card" id="tabEbooks" onclick="showTab('ebooks')"><div class="nav-ico"><i class="fa-solid fa-tablet-screen-button"></i></div><div><strong id="statEbooks">0</strong><span>Ebooks</span></div></button>
+    <button class="nav-card" id="tabDelRequests" onclick="showTab('delRequests')"><div class="nav-ico" style="color:#dc2626;"><i class="fa-solid fa-user-slash"></i></div><div><strong id="statDelRequests">0</strong><span>Deletion Requests</span></div></button>
+    <button class="nav-card" id="cardQrScans" onclick="loadQRScanCount();closeAdminMobileMenu()" title="Click to refresh QR scans"><div class="nav-ico"><i class="fa-solid fa-qrcode"></i></div><div><strong id="qrScanCount">…</strong><span>QR Scans</span></div></button>
+    <button type="button" class="admin-drawer-logout" onclick="closeAdminMobileMenu();logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+  </div>
+
+  <div class="admin-right-pane">
+  <div id="adminActiveSectionTitle" class="admin-active-section-title"><i class="fa-solid fa-store"></i> <span>Sellers</span></div>
+
+  <!-- SELLERS -->
+  <section id="paneSellers">
+    <div class="toolbar">
+      <div class="search-clear-wrap"><input id="qSellers" placeholder="Search by seller..." oninput="syncClearBtn(this);drawSellers()"><button type="button" class="search-clear-btn" aria-label="Clear search" onclick="clearAdminSearch('qSellers', drawSellers)">&times;</button></div>
+      <button class="btn btn-ghost toolbar-icon-btn" onclick="loadSellers()" title="Refresh" aria-label="Refresh sellers"><i class="fa-solid fa-rotate"></i><span class="btn-label"> Refresh</span></button>
+    </div>
+    <div id="listSellers" class="grid"></div>
+  </section>
+
+  <!-- BOOKS -->
+  <section id="paneBooks" class="hidden">
+    <div class="toolbar">
+      <div class="search-clear-wrap"><input id="qBooks" placeholder="Search by book..." oninput="syncClearBtn(this);debouncedLoadBooks()"><button type="button" class="search-clear-btn" aria-label="Clear search" onclick="clearAdminSearch('qBooks', () => loadBooks(1))">&times;</button></div>
+      <div class="toolbar-select-row">
+        <select id="filterBookLang" onchange="loadBooks(1)">
+          <option value="">All Languages</option>
+          <option value="English">English</option>
+          <option value="Bengali">Bengali</option>
+        </select>
+        <select id="filterBookCat" onchange="loadBooks(1)">
+          <option value="">All Categories</option>
+        </select>
+      </div>
+      <button class="btn btn-primary toolbar-icon-btn" onclick="loadBooks()" title="Refresh" aria-label="Refresh books"><i class="fa-solid fa-rotate"></i><span class="btn-label"> Refresh</span></button>
+    </div>
+    <div id="listBooks" class="grid"></div>
+  </section>
+
+  <!-- PUBLICATIONS -->
+  <section id="panePubs" class="hidden">
+    <div class="add-panel">
+      <div class="add-panel-title"><i class="fa-solid fa-plus-circle"></i> Add New Publication (shows in Seller Form dropdown)</div>
+      <div class="add-panel-row">
+        <select id="newPubLang" onchange="updateAddPlaceholders()">
+          <option value="English">English</option>
+          <option value="Bengali">Bengali</option>
+        </select>
+        <input id="newPubName" placeholder="Enter publication name in English..." onkeydown="if(event.key==='Enter')addCatalogOption('publication')">
+        <button class="btn btn-primary" id="btnAddPub" onclick="addCatalogOption('publication')"><i class="fa-solid fa-plus"></i> Add Publication</button>
+      </div>
+    </div>
+    <div id="customPubsWrap"></div>
+    <div class="toolbar">
+      <div class="search-clear-wrap"><input id="qPubs" placeholder="Filter publication name..." oninput="syncClearBtn(this);drawPubs()"><button type="button" class="search-clear-btn" aria-label="Clear search" onclick="clearAdminSearch('qPubs', drawPubs)">&times;</button></div>
+      <button class="btn btn-ghost toolbar-icon-btn" onclick="loadPubs()" title="Refresh" aria-label="Refresh publications"><i class="fa-solid fa-rotate"></i><span class="btn-label"> Refresh</span></button>
+    </div>
+    <div id="listPubs" class="grid"></div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section id="paneCats" class="hidden">
+    <div class="add-panel">
+      <div class="add-panel-title"><i class="fa-solid fa-plus-circle"></i> Add New Category (shows in Seller Form dropdown)</div>
+      <div class="add-panel-row">
+        <select id="newCatLang" onchange="updateAddPlaceholders()">
+          <option value="English">English</option>
+          <option value="Bengali">Bengali</option>
+        </select>
+        <input id="newCatName" placeholder="Enter category name in English..." onkeydown="if(event.key==='Enter')addCatalogOption('category')">
+        <button class="btn btn-primary" id="btnAddCat" onclick="addCatalogOption('category')"><i class="fa-solid fa-plus"></i> Add Category</button>
+      </div>
+    </div>
+    <div id="customCatsWrap"></div>
+    <div class="toolbar">
+      <div class="search-clear-wrap"><input id="qCats" placeholder="Filter category name..." oninput="syncClearBtn(this);drawCats()"><button type="button" class="search-clear-btn" aria-label="Clear search" onclick="clearAdminSearch('qCats', drawCats)">&times;</button></div>
+      <button class="btn btn-ghost toolbar-icon-btn" onclick="loadCats()" title="Refresh" aria-label="Refresh categories"><i class="fa-solid fa-rotate"></i><span class="btn-label"> Refresh</span></button>
+    </div>
+    <div id="listCats" class="grid"></div>
+  </section>
+
+  <!-- AUTHORS -->
+  <section id="paneAuthors" class="hidden">
+    <div class="toolbar">
+      <div class="search-clear-wrap"><input id="qAuthors" placeholder="Filter author name..." oninput="syncClearBtn(this);drawAuthors()"><button type="button" class="search-clear-btn" aria-label="Clear search" onclick="clearAdminSearch('qAuthors', drawAuthors)">&times;</button></div>
+      <button class="btn btn-ghost toolbar-icon-btn" onclick="loadAuthors()" title="Refresh" aria-label="Refresh authors"><i class="fa-solid fa-rotate"></i><span class="btn-label"> Refresh</span></button>
+    </div>
+    <div id="listAuthors" class="grid"></div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section id="paneReviews" class="hidden">
+    <div class="toolbar" style="flex-wrap:wrap;gap:8px;">
+      <div class="search-clear-wrap" style="flex:2 1 220px;"><input id="qReviews" placeholder="Search by review..." oninput="syncClearBtn(this);onAdminReviewsSearch()"><button type="button" class="search-clear-btn" aria-label="Clear search" onclick="clearAdminSearch('qReviews', onAdminReviewsSearch)">&times;</button></div>
+      <div class="toolbar-select-row">
+        <select id="qReviewsRating" onchange="onAdminReviewsFilterChange()" style="padding:8px 10px;border-radius:8px;border:1px solid #d5dbe3;">
+          <option value="all">All Ratings</option>
+          <option value="5">★★★★★ (5)</option>
+          <option value="4">★★★★☆ (4)</option>
+          <option value="3">★★★☆☆ (3)</option>
+          <option value="2">★★☆☆☆ (2)</option>
+          <option value="1">★☆☆☆☆ (1)</option>
+        </select>
+        <select id="qReviewsSort" onchange="onAdminReviewsFilterChange()" style="padding:8px 10px;border-radius:8px;border:1px solid #d5dbe3;">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="rating_desc">Highest Rating</option>
+          <option value="rating_asc">Lowest Rating</option>
+        </select>
+      </div>
+      <button class="btn btn-ghost toolbar-icon-btn" onclick="loadReviews()" title="Refresh" aria-label="Refresh reviews"><i class="fa-solid fa-rotate"></i><span class="btn-label"> Refresh</span></button>
+    </div>
+    <div id="listReviews" class="grid"></div>
+  </section>
+
+  <!-- ORDER VERIFIER -->
+  <section id="paneOrder" class="hidden">
+    <div class="order-box">
+      <label style="font-weight:700;display:block">Paste Order Message</label>
+      <textarea id="orderMsgInput" placeholder="Paste customer WhatsApp/order message here..." oninput="if(!this.value.trim())clearOrderVerifier()"></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button class="btn btn-primary" id="btnVerifyOrder" onclick="verifyOrderMsg()"><i class="fa-solid fa-check-double"></i> Fetch &amp; Verify from Database</button>
+        <button class="btn btn-ghost" id="btnCorrectOrderMsg" onclick="correctOrderMsg()"><i class="fa-solid fa-wand-magic-sparkles"></i> Correct</button>
+        <button class="btn btn-ghost" id="btnCopyOrderMsg" onclick="copyOrderMsg()"><i class="fa-regular fa-copy"></i> Copy</button>
+        <button class="btn btn-ghost" onclick="clearOrderVerifier()">Clear</button>
+      </div>
+    </div>
+    <div id="orderMetaBar" class="meta-bar hidden"></div>
+    <div id="orderSellerWaBar" class="hidden" style="margin:14px 0;padding:14px 16px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;"></div>
+    <div id="orderResults" class="grid"></div>
+  </section>
+
+  <!-- CONFIRM ORDER & STOCK DEDUCTION -->
+  <section id="paneConfirmOrder" class="hidden">
+    <div class="order-box">
+      <label style="font-weight:700;display:block;margin-bottom:6px;"><i class="fa-solid fa-bag-shopping" style="color:var(--accent)"></i> Paste Customer Order Message to Confirm &amp; Deduct Stock</label>
+      <textarea id="confirmOrderInput" placeholder="Paste customer WhatsApp order message here (Book:, Author:, Publisher:, Shop:, Qty:, Price:)..." oninput="if(!this.value.trim())clearConfirmOrderUI()"></textarea>
+      <div class="pay-mode-row">
+        <span class="pay-mode-label"><i class="fa-solid fa-wallet"></i> Payment Mode:</span>
+        <button type="button" id="payModeCodBtn" class="pay-mode-btn active-cod" onclick="setConfirmPaymentMode('COD')"><i class="fa-solid fa-money-bill-wave"></i> COD</button>
+        <button type="button" id="payModeOnlineBtn" class="pay-mode-btn" onclick="setConfirmPaymentMode('Online')"><i class="fa-solid fa-credit-card"></i> Online</button>
+        <input id="confirmCustomerNote" placeholder="Customer name / phone / note (optional)" style="flex:1;min-width:200px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:.86rem;">
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button class="btn btn-primary" id="btnPreviewConfirmOrder" onclick="previewConfirmOrder()"><i class="fa-solid fa-magnifying-glass"></i> Parse &amp; Preview Stock</button>
+        <button class="btn btn-ghost" onclick="clearConfirmOrderUI()">Clear</button>
+      </div>
+    </div>
+
+    <div id="confirmOrderPreviewWrap" class="co-preview-card hidden"></div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:20px 0 10px;">
+      <h3 style="margin:0;font-size:1rem;"><i class="fa-solid fa-clock-rotate-left" style="color:var(--accent)"></i> Confirmed Orders History</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-ghost" onclick="exportConfirmedOrdersCsv()" style="color:#0f766e;border-color:#99f6e4;background:#f0fdfa;"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+        <button class="btn btn-ghost" onclick="loadConfirmedOrders()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      </div>
+    </div>
+
+    <div id="coSummaryStrip" class="co-summary-strip">
+      <div class="co-sum-box"><small id="coSumCountLabel">Confirmed Orders</small><strong id="coSumCount">0</strong></div>
+      <div class="co-sum-box"><small id="coSumTotalLabel">Total Sales</small><strong id="coSumTotal">₹0.00</strong></div>
+      <div class="co-sum-box"><small id="coSumCodLabel">COD Sales</small><strong id="coSumCod">₹0.00</strong></div>
+      <div class="co-sum-box"><small id="coSumOnlineLabel">Online Sales</small><strong id="coSumOnline">₹0.00</strong></div>
+    </div>
+
+    <div class="co-filter-bar">
+      <div class="search-clear-wrap"><input type="text" id="coSearchInput" placeholder="Search by order..." oninput="syncClearBtn(this);drawConfirmedOrders()"><button type="button" class="search-clear-btn" aria-label="Clear search" onclick="clearAdminSearch('coSearchInput', drawConfirmedOrders)">&times;</button></div>
+      <div class="co-pill-row co-pill-row-4">
+        <button type="button" class="co-filter-pill active" data-co-filter="all" onclick="setCoFilter('all', this)">All</button>
+        <button type="button" class="co-filter-pill" data-co-filter="COD" onclick="setCoFilter('COD', this)">COD</button>
+        <button type="button" class="co-filter-pill" data-co-filter="Online" onclick="setCoFilter('Online', this)">Online</button>
+        <button type="button" class="co-filter-pill" data-co-filter="cancelled" onclick="setCoFilter('cancelled', this)">Cancelled</button>
+      </div>
+    </div>
+
+    <div class="co-date-bar">
+      <span style="font-size:.78rem;font-weight:700;color:var(--muted);"><i class="fa-regular fa-calendar"></i> Period:</span>
+      <button type="button" class="co-date-pill active" data-co-date="all" onclick="setCoDateMode('all', this)">All Time</button>
+      <button type="button" class="co-date-pill" data-co-date="daily" onclick="setCoDateMode('daily', this)">Today (Daily)</button>
+      <button type="button" class="co-date-pill" data-co-date="weekly" onclick="setCoDateMode('weekly', this)">This Week</button>
+      <button type="button" class="co-date-pill" data-co-date="monthly" onclick="setCoDateMode('monthly', this)">This Month</button>
+      <button type="button" class="co-date-pill" data-co-date="specific" onclick="setCoDateMode('specific', this)">Specific Date</button>
+      <button type="button" class="co-date-pill" data-co-date="range" onclick="setCoDateMode('range', this)">Date Range</button>
+      <span id="coSpecificWrap" class="co-date-inputs hidden">
+        <input type="date" id="coSpecificDate" onchange="drawConfirmedOrders()">
+      </span>
+      <span id="coRangeWrap" class="co-date-inputs hidden">
+        <input type="date" id="coRangeFrom" onchange="drawConfirmedOrders()">
+        <span style="font-size:.78rem;color:var(--muted);">to</span>
+        <input type="date" id="coRangeTo" onchange="drawConfirmedOrders()">
+      </span>
+    </div>
+
+    <div class="co-analytics-grid" id="coAnalyticsGrid">
+      <div class="co-panel">
+        <div class="co-panel-title">
+          <span><i class="fa-solid fa-chart-column" style="color:var(--accent)"></i> Sales Breakdown Graph</span>
+          <div class="co-legend">
+            <span><i class="co-dot" style="background:#f59e0b"></i> COD</span>
+            <span><i class="co-dot" style="background:#3b82f6"></i> Online</span>
+          </div>
+        </div>
+        <div id="coSalesGraph"></div>
+      </div>
+      <div class="co-panel">
+        <div class="co-panel-title">
+          <span><i class="fa-solid fa-store" style="color:var(--accent)"></i> Seller Payout Summary</span>
+          <span id="coSellerCountTag" style="font-size:.75rem;color:var(--muted);font-weight:600;"></span>
+        </div>
+        <div id="coSellerPayoutBody" style="max-height:240px;overflow:auto;"></div>
+      </div>
+    </div>
+
+    <div id="confirmedOrdersList" class="grid"></div>
+  </section>
+
+  <!-- DELIVERIES TRACKER -->
+  <section id="paneDeliveries" class="hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+      <div>
+        <h3 style="margin:0;font-size:1.05rem;"><i class="fa-solid fa-truck-fast" style="color:#16a34a"></i> Delivery Tracker (Confirmed Orders)</h3>
+        <p style="margin:2px 0 0;font-size:.82rem;color:#64748b;">Tick the checkbox once an order is delivered to save it permanently to Supabase.</p>
+      </div>
+      <button class="btn btn-ghost" onclick="loadConfirmedOrders()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+    </div>
+    <div class="co-summary-strip">
+      <div class="co-sum-box"><small>Confirmed Orders</small><strong id="delivSumTotal">0</strong></div>
+      <div class="co-sum-box"><small>Delivered</small><strong id="delivSumDone" style="color:#16a34a;">0</strong></div>
+      <div class="co-sum-box"><small>Pending Delivery</small><strong id="delivSumPending" style="color:#d97706;">0</strong></div>
+      <div class="co-sum-box"><small>Delivered Value</small><strong id="delivSumValue">₹0.00</strong></div>
+    </div>
+    <div class="co-filter-bar">
+      <div class="search-clear-wrap"><input type="text" id="delivSearchInput" placeholder="Search by delivery..." oninput="syncClearBtn(this);drawDeliveriesPane()"><button type="button" class="search-clear-btn" aria-label="Clear search" onclick="clearAdminSearch('delivSearchInput', drawDeliveriesPane)">&times;</button></div>
+      <div class="co-pill-row co-pill-row-3">
+        <button type="button" class="co-filter-pill active" data-deliv-filter="all" onclick="setDelivFilter('all', this)">All</button>
+        <button type="button" class="co-filter-pill" data-deliv-filter="pending" onclick="setDelivFilter('pending', this)">Pending</button>
+        <button type="button" class="co-filter-pill" data-deliv-filter="delivered" onclick="setDelivFilter('delivered', this)">Delivered</button>
+      </div>
+    </div>
+    <div id="deliveriesList" class="grid"></div>
+  </section>
+
+  <!-- SERVICEABLE SELLER PIN CODES -->
+  <section id="panePins" class="hidden">
+    <div class="add-panel" style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;">
+      <h3 style="margin:0 0 10px;font-size:1rem;"><i class="fa-solid fa-map-pin" style="color:var(--accent)"></i> Add Serviceable Seller PIN Code</h3>
+      <div class="add-panel-row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <div class="search-clear-wrap" style="max-width:200px;min-width:165px;">
+          <input id="newPinCode" placeholder="6-digit PIN (e.g. 700129)" maxlength="6" inputmode="numeric" oninput="syncClearBtn(this);onAdminNewPinInput(this.value)">
+          <button type="button" class="search-clear-btn" aria-label="Clear PIN" onclick="clearAdminPinField('newPinCode')">&times;</button>
+        </div>
+        <div class="search-clear-wrap">
+          <input id="newPinCity" placeholder="City (e.g. Madhyamgram)" oninput="syncClearBtn(this)">
+          <button type="button" class="search-clear-btn" aria-label="Clear City" onclick="clearAdminPinField('newPinCity')">&times;</button>
+        </div>
+        <div class="search-clear-wrap">
+          <input id="newPinArea" placeholder="Area / Landmark (optional, e.g. Sajirhat)" oninput="syncClearBtn(this)">
+          <button type="button" class="search-clear-btn" aria-label="Clear Area" onclick="clearAdminPinField('newPinArea')">&times;</button>
+        </div>
+        <button class="btn btn-primary" onclick="addSellerPin()"><i class="fa-solid fa-plus"></i> Add PIN</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="search-clear-wrap"><input id="qPins" placeholder="Search by PIN or area..." oninput="syncClearBtn(this);drawPins()"><button type="button" class="search-clear-btn" aria-label="Clear search" onclick="clearAdminSearch('qPins', drawPins)">&times;</button></div>
+      <button class="btn btn-primary toolbar-icon-btn" onclick="loadPins()" title="Refresh" aria-label="Refresh PINs"><i class="fa-solid fa-rotate"></i><span class="btn-label"> Refresh</span></button>
+    </div>
+    <div id="listPins" class="grid"></div>
+  </section>
+
+  <!-- PICKUP ROUTE MAP -->
+  <section id="paneMap" class="hidden">
+    <div class="add-panel" style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:1rem;"><i class="fa-solid fa-route" style="color:var(--accent)"></i> Pickup Route Map</h3>
+      </div>
+      <textarea id="mapOrderInput" rows="7" placeholder="Paste one or more customer order messages here (Book:, Author:, Publisher:, Shop:, Qty:, Price:)..." oninput="if(!this.value.trim()) clearPickupMap(false)" style="width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;font-size:.9rem;resize:vertical;box-sizing:border-box;"></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center;">
+        <button class="btn btn-primary" id="btnCalcRoute" onclick="calculatePickupRoute()"><i class="fa-solid fa-route"></i> Calculate Shortest Path</button>
+        <button class="btn btn-ghost" id="btnClearMap" onclick="clearPickupMap(true)"><i class="fa-solid fa-eraser"></i> Clear</button>
+      </div>
+    </div>
+
+    <div id="mapMetaBar" class="hidden" style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px;display:flex;gap:20px;flex-wrap:wrap;align-items:center;"></div>
+    <div id="mapWarnBox" class="hidden" style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:.86rem;"></div>
+
+    <div class="map-canvas-wrap">
+      <div class="map-search-float">
+        <button type="button" class="map-search-toggle" id="btnMapSearchToggle" onclick="toggleMapSearchBox()" title="Search location or paste Google Maps live location link">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+        <div class="map-search-box collapsed" id="mapSearchBox">
+          <input type="text" id="mapLiveSearchInput" placeholder="Paste Google Maps live location link, coords, or PIN..." onkeydown="if(event.key==='Enter'){event.preventDefault();goToMapLiveLocation();}" oninput="$('btnMapSearchClear').style.display=this.value?'inline-block':'none'">
+          <button type="button" class="map-search-clear" id="btnMapSearchClear" style="display:none" onclick="clearMapSearchPin()" title="Clear">&times;</button>
+          <button type="button" class="map-search-go" onclick="goToMapLiveLocation()">Go</button>
+        </div>
+      </div>
+      <button type="button" class="map-gps-btn" id="btnMyLiveLoc" onclick="toggleMyLiveLocation()" title="Show my live GPS location & direction">
+        <i class="fa-solid fa-location-crosshairs"></i> <span id="myLiveLocLabel">My Location</span>
+      </button>
+      <div id="pickupMapCanvas"></div>
+    </div>
+
+    <div id="mapRoutePathBox" class="route-path-box hidden"></div>
+
+    <div id="mapStopList" class="grid"></div>
+  </section>
+
+  <!-- OFFERS -->
+  <section id="paneOffers" class="hidden">
+    <div class="toolbar">
+      <div class="search-clear-wrap"><input id="qOffers" placeholder="Search by offer..." oninput="syncClearBtn(this);drawOffers()"><button type="button" class="search-clear-btn" aria-label="Clear search" onclick="clearAdminSearch('qOffers', drawOffers)">&times;</button></div>
+      <button class="btn btn-primary toolbar-icon-btn" onclick="openOfferModal()" title="Add Offer" aria-label="Add Offer"><i class="fa-solid fa-plus"></i><span class="btn-label"> Add Offer</span></button>
+      <button class="btn btn-ghost toolbar-icon-btn" onclick="loadOffers()" title="Refresh" aria-label="Refresh offers"><i class="fa-solid fa-rotate"></i><span class="btn-label"> Refresh</span></button>
+    </div>
+    <div id="listOffers" class="grid"></div>
+  </section>
+
+  <!-- COUPONS -->
+  <section id="paneCoupons" class="hidden">
+    <div class="toolbar">
+      <div class="search-clear-wrap"><input id="qCoupons" placeholder="Search by coupon..." oninput="syncClearBtn(this);drawCoupons()"><button type="button" class="search-clear-btn" aria-label="Clear search" onclick="clearAdminSearch('qCoupons', drawCoupons)">&times;</button></div>
+      <button class="btn btn-primary toolbar-icon-btn" onclick="openCouponModal()" title="Add Coupon" aria-label="Add Coupon"><i class="fa-solid fa-plus"></i><span class="btn-label"> Add Coupon</span></button>
+      <button class="btn btn-ghost toolbar-icon-btn" onclick="loadCoupons()" title="Refresh" aria-label="Refresh coupons"><i class="fa-solid fa-rotate"></i><span class="btn-label"> Refresh</span></button>
+    </div>
+    <div id="listCoupons" class="grid"></div>
+  </section>
+
+
+  <!-- EBOOKS (AI-Made, Fixed Rs. 9, Drive Image Upload Only) -->
+  <section id="paneEbooks" class="hidden">
+    <div class="add-panel" style="padding:18px 20px;">
+      <div class="add-panel-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span id="ebookFormTitle"><i class="fa-solid fa-plus-circle"></i> Add New Ebook</span>
+        <button type="button" class="btn btn-ghost hidden" id="btnCancelEbookEdit" onclick="resetEbookForm()"><i class="fa-solid fa-xmark"></i> Cancel Edit</button>
+      </div>
+      <form id="ebookAdminForm" onsubmit="submitEbookForm(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px;">
+        <input type="hidden" id="ebId" value="">
+        <input type="hidden" id="ebExistingImgUrl" value="">
+        <input type="hidden" id="ebExistingDriveId" value="">
+        <div>
+          <label style="display:block;font-weight:600;font-size:.82rem;margin-bottom:4px;"><i class="fa-solid fa-language"></i> Language</label>
+          <select id="ebLang" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+            <option value="English">English</option>
+            <option value="Bengali">Bengali</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-weight:600;font-size:.82rem;margin-bottom:4px;"><i class="fa-solid fa-layer-group"></i> Category</label>
+          <input type="text" id="ebCategory" placeholder="e.g. AI Guide, Study Notes, Fiction" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="display:block;font-weight:600;font-size:.82rem;margin-bottom:4px;"><i class="fa-solid fa-book"></i> Ebook Title *</label>
+          <input type="text" id="ebTitle" required placeholder="Enter ebook title" onblur="this.value=adminToTitleCase(this.value)" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="display:block;font-weight:600;font-size:.82rem;margin-bottom:4px;"><i class="fa-solid fa-user-pen"></i> Author / Creator <span style="color:#64748b;font-weight:400;">(Optional)</span></label>
+          <input type="text" id="ebAuthor" placeholder="Optional (e.g. Readora AI)" onblur="this.value=adminToTitleCase(this.value)" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="display:block;font-weight:600;font-size:.82rem;margin-bottom:4px;"><i class="fa-solid fa-indian-rupee-sign"></i> Price (₹) *</label>
+          <input type="number" id="ebPrice" min="1" step="any" required placeholder="e.g. 9, 19, 49" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;color:#0f766e;box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="display:block;font-weight:600;font-size:.82rem;margin-bottom:4px;"><i class="fa-solid fa-file-lines"></i> Page No. / Total Pages</label>
+          <input type="number" id="ebPages" min="1" step="1" placeholder="e.g. 45" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;">
+        </div>
+        <div>
+          <label style="display:block;font-weight:600;font-size:.82rem;margin-bottom:4px;"><i class="fa-solid fa-users"></i> Section (Adult / Kids)</label>
+          <select id="ebAudience" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+            <option value="Adult">Adult</option>
+            <option value="Kids">Kids</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-weight:600;font-size:.82rem;margin-bottom:4px;"><i class="fa-solid fa-toggle-on"></i> Status</label>
+          <select id="ebActive" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+            <option value="true">Active (Visible on Ebook page)</option>
+            <option value="false">Hidden</option>
+          </select>
+        </div>
+        <div style="grid-column:1/-1;">
+          <label style="display:block;font-weight:600;font-size:.82rem;margin-bottom:4px;"><i class="fa-solid fa-image"></i> Cover Image (Upload only — auto-compressed &amp; saved to Drive)</label>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <input type="file" id="ebImageFile" accept="image/*" onchange="handleEbookImageSelect(event)" style="font-size:.85rem;">
+            <span id="ebImgStatus" style="font-size:.8rem;color:#475569;"></span>
+          </div>
+          <div id="ebImgPreviewWrap" class="hidden" style="margin-top:10px;display:flex;align-items:center;gap:12px;">
+            <img id="ebImgPreview" src="" alt="Ebook preview" style="width:72px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;">
+            <button type="button" class="btn btn-ghost" onclick="clearEbookImage()" style="color:#b91c1c;"><i class="fa-solid fa-trash"></i> Remove Image</button>
+          </div>
+        </div>
+        <div style="grid-column:1/-1;">
+          <label style="display:block;font-weight:600;font-size:.82rem;margin-bottom:4px;"><i class="fa-solid fa-align-left"></i> Description</label>
+          <textarea id="ebDesc" rows="3" placeholder="Short description about this AI-made ebook..." style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;resize:vertical;box-sizing:border-box;"></textarea>
+        </div>
+        <div style="grid-column:1/-1;display:flex;justify-content:flex-end;">
+          <button type="submit" class="btn btn-primary" id="btnSaveEbook"><i class="fa-solid fa-floppy-disk"></i> Add Ebook</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-clear-wrap"><input id="qEbooks" placeholder="Search by ebook title, author or category..." oninput="syncClearBtn(this);drawEbooks()"><button type="button" class="search-clear-btn" aria-label="Clear search" onclick="clearAdminSearch('qEbooks', drawEbooks)">&times;</button></div>
+      <button class="btn btn-ghost toolbar-icon-btn" onclick="loadEbooks()" title="Refresh" aria-label="Refresh ebooks"><i class="fa-solid fa-rotate"></i><span class="btn-label"> Refresh</span></button>
+    </div>
+    <div id="listEbooks" class="grid"></div>
+  </section>
+
+  <!-- ACCOUNT DELETION REQUESTS -->
+  <section id="paneDelRequests" class="hidden">
+    <div class="toolbar">
+      <div class="search-clear-wrap"><input id="qDelRequests" placeholder="Search by seller or email..." oninput="syncClearBtn(this);drawDeletionRequests()"><button type="button" class="search-clear-btn" aria-label="Clear search" onclick="clearAdminSearch('qDelRequests', drawDeletionRequests)">&times;</button></div>
+      <button class="btn btn-ghost toolbar-icon-btn" onclick="loadDeletionRequests()" title="Refresh" aria-label="Refresh deletion requests"><i class="fa-solid fa-rotate"></i><span class="btn-label"> Refresh</span></button>
+    </div>
+    <div id="listDelRequests" class="grid"></div>
+  </section>
+
+  </div>
+</main>
+
+<div id="modalBg" class="overlay hidden" onclick="if(event.target===this)closeModal()">
+  <div class="modal"><h2 id="mTitle"></h2><div id="mBody"></div><div class="actions" id="mBtns"></div></div>
+</div>
+<div id="toast" class="hidden"></div>
+
+<script src="config.js"></script>
+<script src="readora-supabase.js?v=10"></script>
+<script src="admin-app.js?v=14"></script>
+</body>
+</html>

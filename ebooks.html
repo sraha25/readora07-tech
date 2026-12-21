@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/webp" href="logo2.webp">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Readora - Ebooks</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Galada&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="readora-shared-widgets.css?v=1">
+    <link rel="stylesheet" href="styles-index.css?v=10">
+    <link rel="stylesheet" href="header-layout.css?v=11">
+    <script src="security-utils.js"></script>
+    <meta name="description" content="Browse AI-crafted Bengali and English digital ebooks on Readora Bookshop for just ₹9 each.">
+    <meta property="og:title" content="Browse Digital Ebooks (₹9 Only) — Readora">
+    <meta property="og:description" content="Browse AI-crafted Bengali and English digital ebooks on Readora Bookshop for just ₹9 each.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="logo2.webp">
+    <link rel="stylesheet" href="readora-theme.css">
+    <script src="readora-store.js?v=8"></script>
+    <style>
+        /* Keep page below fixed header matching index spacing */
+        #search.ebooks-search-section {
+            padding-top: 38px;
+            padding-bottom: 20px;
+        }
+        #categories.ebooks-page-section {
+            padding-top: 20px;
+            min-height: 55vh;
+        }
+        /* WhatsApp replacement for '+' cart icon in modal header */
+        .modal-add-icon.ebook-wa-modal-icon {
+            background: #25d366 !important;
+            color: #ffffff !important;
+            text-decoration: none;
+        }
+        .modal-add-icon.ebook-wa-modal-icon:hover {
+            background: #1ebe5b !important;
+            color: #ffffff !important;
+        }
+        /* WhatsApp replacement for Add to Cart button on book card */
+        .book-actions .btn-add-cart.ebook-wa-btn {
+            background: #25d366;
+            color: #ffffff;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .book-actions .btn-add-cart.ebook-wa-btn:hover {
+            background: #1ebe5b;
+            color: #ffffff;
+        }
+        .book-meta-badge.ebook-lang-badge {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+        .book-meta-badge.ebook-type-badge {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .ebook-price-tag {
+            display: inline-block;
+            margin: -10px auto 22px;
+            padding: 5px 16px;
+            border-radius: 999px;
+            background: #ecfdf5;
+            color: #0f766e;
+            border: 1px solid #99f6e4;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+        .ebooks-head-wrap {
+            text-align: center;
+        }
+        /* Desktop ebook details modal: fix left cover image, scroll right text section only */
+        @media (min-width: 769px) {
+            #book-details-modal .modal-content {
+                display: flex;
+                flex-direction: column;
+                max-height: 88vh;
+                overflow: hidden;
+            }
+            #book-details-modal .modal-header {
+                flex-shrink: 0;
+            }
+            #book-details-modal .modal-body {
+                flex: 1;
+                min-height: 0;
+                overflow: hidden;
+                padding-top: 20px;
+                padding-bottom: 20px;
+            }
+            #book-details-modal .book-details {
+                display: flex;
+                align-items: flex-start;
+                gap: 28px;
+                height: 100%;
+                min-height: 0;
+                max-height: calc(88vh - 115px);
+            }
+            #book-details-modal .book-details-img {
+                flex: 0 0 310px;
+                position: sticky;
+                top: 0;
+                display: flex;
+                justify-content: center;
+                align-items: flex-start;
+                overflow: hidden;
+                max-height: calc(88vh - 125px);
+            }
+            #book-details-modal .book-details-image {
+                max-width: 100%;
+                max-height: calc(88vh - 135px);
+                width: auto;
+                height: auto;
+                object-fit: contain;
+            }
+            #book-details-modal .book-details-info {
+                flex: 1;
+                min-width: 0;
+                max-height: calc(88vh - 125px);
+                overflow-y: auto;
+                padding-right: 12px;
+                padding-bottom: 12px;
+            }
+            #book-details-modal .book-details-info::-webkit-scrollbar {
+                width: 6px;
+            }
+            #book-details-modal .book-details-info::-webkit-scrollbar-thumb {
+                background: #cbd5e1;
+                border-radius: 999px;
+            }
+            #book-details-modal .book-details-info::-webkit-scrollbar-thumb:hover {
+                background: #94a3b8;
+            }
+        }
+        .ebook-search-group {
+            grid-column: 1 / -1;
+            margin: 14px 0 6px;
+            font-family: 'Merriweather', serif;
+            font-size: 1.15rem;
+            color: var(--dark, #1e293b);
+            text-align: left;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 6px;
+        }
+        .sug-match, .ebook-match-hl {
+            color: #0d9488;
+            font-weight: 700;
+        }
+        .ebook-pager {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin: 28px auto 8px;
+            flex-wrap: wrap;
+        }
+        .ebook-pager-btn {
+            padding: 9px 20px;
+            border-radius: 999px;
+            border: 1.5px solid #0d9488;
+            background: #ffffff;
+            color: #0f766e;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .ebook-pager-btn:hover:not(:disabled) {
+            background: #0d9488;
+            color: #ffffff;
+        }
+        .ebook-pager-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .ebook-pager-info {
+            font-size: 0.9rem;
+            color: #475569;
+            font-weight: 600;
+        }
+        .ebook-history-hdr {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 14px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #64748b;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .ebook-history-clear {
+            background: none;
+            border: none;
+            color: #dc2626;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .no-books-placeholder {
+            grid-column: 1 / -1;
+            width: 100%;
+            text-align: center;
+            padding: 36px 16px;
+            margin: 0 auto;
+            color: #475569;
+            font-size: 1rem;
+        }
+        /* Fix autocomplete dropdown visibility matching styles-index.css */
+        .search-suggest-box.active {
+            display: block !important;
+        }
+        /* Highlight rotating "Ebook Title" / "Author Name" text in search box */
+        #search-ph-slot {
+            color: #0d9488;
+            font-weight: 700;
+        }
+        /* Prevent Bengali top vowel marks (matras) from clipping on mobile book cards */
+        @media (max-width: 768px) {
+            #categories .book-card .book-info,
+            #search .book-card .book-info,
+            #search-related-section .book-card .book-info {
+                padding-top: 12px !important;
+            }
+            #categories .book-card .book-title,
+            #search .book-card .book-title,
+            #search-related-section .book-card .book-title {
+                padding-top: 5px !important;
+                margin-top: 2px !important;
+                line-height: 1.48 !important;
+                overflow: visible !important;
+            }
+        }
+        /* Mobile book card: make left image box fill full height of right text + button section (horizontal cards only) */
+        @media (max-width: 768px) {
+            #categories .book-card,
+            #search .book-card {
+                align-items: stretch !important;
+            }
+            #categories .book-card .book-img,
+            #search .book-card .book-img {
+                align-self: stretch !important;
+                height: auto !important;
+                min-height: 100% !important;
+                display: flex !important;
+            }
+            #categories .book-card .book-card-img,
+            #search .book-card .book-card-img {
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: cover !important;
+                display: block !important;
+            }
+        }
+        /* === Fixed alignment for You May Also Like cards === */
+        #search-related-section .related-book-card {
+            display: flex !important;
+            flex-direction: column !important;
+            height: auto !important;
+            min-height: 360px !important;
+            overflow: hidden !important;
+            padding: 14px 12px 14px !important;
+            box-sizing: border-box !important;
+        }
+        #search-related-section .related-book-card .book-img {
+            width: 100% !important;
+            height: 170px !important;
+            min-height: 170px !important;
+            max-height: 170px !important;
+            flex: 0 0 170px !important;
+            margin-bottom: 10px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            overflow: hidden !important;
+        }
+        #search-related-section .related-book-card .book-card-img {
+            width: auto !important;
+            max-width: 100% !important;
+            height: 100% !important;
+            object-fit: contain !important;
+            display: block !important;
+            margin: 0 auto !important;
+        }
+        #search-related-section .related-book-card .book-info {
+            display: flex !important;
+            flex-direction: column !important;
+            flex: 1 1 auto !important;
+            justify-content: flex-start !important;
+            align-items: center !important;
+            text-align: center !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            gap: 0 !important;
+        }
+        #search-related-section .related-book-card .book-info > div:first-child {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            width: 100% !important;
+            flex: 1 1 auto !important;
+        }
+        /* 1st: Book Title (fixed 2-line height) */
+        #search-related-section .related-book-card .book-title {
+            display: -webkit-box !important;
+            -webkit-line-clamp: 2 !important;
+            -webkit-box-orient: vertical !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            line-height: 1.4 !important;
+            height: 2.8em !important;
+            min-height: 2.8em !important;
+            margin: 0 0 8px 0 !important;
+            padding-top: 2px !important;
+            width: 100% !important;
+            text-align: center !important;
+        }
+        /* Hide author & overflowing description in compact You May Also Like cards */
+        #search-related-section .related-book-card .book-author,
+        #search-related-section .related-book-card .book-description-wrapper {
+            display: none !important;
+        }
+        /* 2nd: Ebook tag (fixed single line, exact same position on every card) */
+        #search-related-section .related-book-card .book-meta-badges {
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+            margin: 0 0 8px 0 !important;
+            min-height: 24px !important;
+            width: 100% !important;
+        }
+        #search-related-section .related-book-card .book-price {
+            margin: 0 0 10px 0 !important;
+            text-align: center !important;
+            min-height: 24px !important;
+        }
+        /* 3rd: WhatsApp button (pinned to exact same bottom line on every card) */
+        #search-related-section .related-book-card .book-actions {
+            margin-top: auto !important;
+            width: 100% !important;
+            padding: 0 !important;
+        }
+        #search-related-section .related-book-card .ebook-wa-btn {
+            width: 100% !important;
+            margin: 0 !important;
+            display: inline-flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+            position: static !important;
+        }
+    </style>
+</head>
+<body class="is-ebooks-page">
+    <header>
+        <div class="container header-content">
+            <a href="index.html" class="logo" style="font-family: 'Merriweather', serif; font-weight: 700; display:flex; align-items:center; gap:8px; height:50px;">
+                <img src="logo2.webp" alt="Readora Logo" style="width:60px; height:60px; object-fit:contain; border-radius:50%;">
+                <span style="font-size:22px;"> READORA </span>
+            </a>
+
+            <nav id="main-nav">
+                <ul>
+                    <li><a href="index.html#home" class="nav-link">Home</a></li>
+                    <li><a href="about.html" class="nav-link">About</a></li>
+                    <li><a href="#search" class="nav-link ebook-nav-green">E-Search</a></li>
+                    <li><a href="#categories" class="nav-link ebook-nav-green">E-Category</a></li>
+                    <li><a href="#ebook-section" class="nav-link ebook-nav-green active">E-Book</a></li>
+                    <li><a href="newarrival.html">New Books</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="nav-link" onclick="event.preventDefault()">Explore <i class="fas fa-caret-down"></i></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="publications.html">Publications</a></li>
+                            <li><a href="authors.html">Authors</a></li>
+                            <li><a href="sellers.html">Sellers</a></li>
+                        </ul>
+                    </li>
+                    <li class="dropdown">
+                        <a href="#" class="nav-link" onclick="event.preventDefault()">Contact <i class="fas fa-caret-down"></i></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="#footer" id="nav-contact-us-link" class="smooth-scroll">Contact Us</a></li>
+                            <li><a href="Review.html">Reviews</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="header-right-icons">
+                <a class="cart-icon" id="cart-icon" href="payment.html" aria-label="Open cart" title="Open cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cart-badge" class="cart-badge">0</span>
+                </a>
+                <a class="login-icon" href="log.html" aria-label="Log in" title="Log in"><i class="fas fa-user" aria-hidden="true"></i></a>
+                <button class="menu-toggle" id="menu-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <section id="ebook-section" class="ebook-promo-section section-target" style="margin-top:86px;padding:38px 0;">
+        <div class="container">
+            <div class="ebook-promo-grid">
+                <div class="ebook-promo-media ebook-promo-media-lg">
+                    <div class="ebook-deck-wrap" id="ebook-hero-deck" aria-label="Readora E-Books showcase">
+                        <div class="ebook-deck-stage" id="ebook-deck-stage">
+                            <div class="ebook-deck-card" data-pos="0">
+                                <img src="ebook-hero.webp" alt="Readora Digital E-Books stack and tablet" loading="eager">
+                            </div>
+                            <div class="ebook-deck-card" data-pos="1">
+                                <img src="ebook-hero-2.webp" alt="Read Bengali and English e-books on your phone" loading="lazy">
+                            </div>
+                            <div class="ebook-deck-card" data-pos="2">
+                                <img src="ebook-hero-3.webp" alt="Instant-read digital library on laptop and tablet" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ebook-promo-copy">
+                    <span class="ebook-promo-badge"><i class="fas fa-tablet-screen-button"></i> Digital Library</span>
+                    <h2>Discover the Joy of Reading with Ebooks</h2>
+                    <p>Explore a world of knowledge, imagination, and inspiration with our collection of Bengali and English ebooks. From educational resources and children's stories to novels, self-help, and personal development, find the perfect read for every age and interest.</p>
+                    <p>Read anytime, anywhere, save space, enjoy instant access, and make learning a part of your everyday life. Discover your next favourite book and order easily through WhatsApp.</p>
+                    <div class="ebook-features-grid">
+                        <div class="ebook-feature-item">
+                            <div class="ebook-feature-head"><i class="fas fa-mobile-screen-button"></i><span>Read Anywhere</span></div>
+                            <p>Access your ebooks on mobile, tablet or computer.</p>
+                        </div>
+                        <div class="ebook-feature-item">
+                            <div class="ebook-feature-head"><i class="fas fa-bolt"></i><span>Instant Access</span></div>
+                            <p>Enjoy digital reading without waiting for delivery.</p>
+                        </div>
+                        <div class="ebook-feature-item">
+                            <div class="ebook-feature-head"><i class="fas fa-book-open"></i><span>Wide Collection</span></div>
+                            <p>Discover Bengali and English books for all ages.</p>
+                        </div>
+                        <div class="ebook-feature-item">
+                            <div class="ebook-feature-head"><i class="fas fa-layer-group"></i><span>Space &amp; Paper Saving</span></div>
+                            <p>Keep your favourite books in one digital library.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="search" class="section-target ebooks-search-section">
+        <div class="container">
+            <h2 class="section-title">Search Ebooks</h2>
+            <div class="search-box">
+                <div class="search-input-wrapper">
+                    <input type="text" id="search-input" placeholder=" " autocomplete="off" spellcheck="false">
+                    <div class="search-ph-overlay" id="search-ph-overlay" aria-hidden="true">
+                        <span>Search by</span>
+                        <span class="search-ph-slot" id="search-ph-slot"></span>
+                    </div>
+                    <div class="search-suggest-box" id="search-suggest-box"></div>
+                    <button id="search-inline-btn" class="search-inline-btn" type="button" aria-label="Search ebooks">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button id="clear-search-btn" class="clear-search-btn" type="button" aria-label="Clear search">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="books-grid" id="search-results"></div>
+            <div id="search-related-section" style="display: none; margin-top: 40px;">
+                <h2 class="section-title related-title">You May Also Like</h2>
+                <div class="related-books-container" id="search-related-grid"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="categories" class="section-target ebooks-page-section">
+        <div class="container">
+            <div class="ebooks-head-wrap">
+                <h2 class="section-title">Browse Digital Ebooks</h2>
+                
+            </div>
+
+            <!-- Same language filter buttons as index.html -->
+            <div class="language-subcategories" id="language-nav">
+                <button type="button" class="language-btn active" data-language="Bengali" onclick="setEbookLanguage('Bengali')">Bengali</button>
+                <button type="button" class="language-btn" data-language="English" onclick="setEbookLanguage('English')">English</button>
+            </div>
+
+            <hr class="category-separator" id="separator-2">
+
+            <!-- Same dynamic subcategory filter buttons as index.html (populated from ebooks DB) -->
+            <div class="subcategories" id="subcategories-nav">
+                <button type="button" class="subcategory-btn active" data-category="all">All</button>
+            </div>
+
+            <!-- Same books grid as index.html -->
+            <div class="books-grid" id="category-books">
+                <div class="no-books"><div class="loader"><div class="inner"><div class="left"></div><div class="middle"></div><div class="right"></div></div><ul><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul></div></div>
+            </div>
+            <div id="see-more-container"></div>
+        </div>
+    </section>
+
+    <!-- Exact same Book Details Modal as index.html (with WhatsApp icon replacing '+' cart icon) -->
+    <div id="book-details-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2> Details</h2>
+                <div class="modal-header-actions">
+                    <a class="modal-add-icon ebook-wa-modal-icon" id="modal-wa-btn" href="#" target="_blank" rel="noopener noreferrer" title="Order on WhatsApp" aria-label="Order on WhatsApp">
+                        <i class="fab fa-whatsapp"></i>
+                    </a>
+                    <button class="modal-share-icon" id="modal-share-btn" title="Share this ebook">
+                        <i class="fas fa-share"></i>
+                    </button>
+                </div>
+                <span class="close-modal" id="close-ebook-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="book-details" id="book-details-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="custom-alert-modal" class="custom-alert">
+        <div class="custom-alert-content">
+            <p id="custom-alert-message"></p>
+            <button type="button" class="custom-alert-ok-btn" style="margin-top:16px;padding:9px 28px;border:none;border-radius:10px;background:linear-gradient(135deg,#10b981,#0d9488);color:#fff;font-size:.92rem;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(16,185,129,.28);" onclick="document.getElementById('custom-alert-modal').style.display='none'">OK</button>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div id="share-modal" class="share-modal">
+        <div class="share-modal-content">
+            <div class="share-modal-header">
+                <h3>Share Ebook</h3>
+                <button class="close-share-modal">&times;</button>
+            </div>
+            <div class="share-link-box">
+                <input type="text" class="share-link-input" id="share-link-input" readonly placeholder="Generating link...">
+                <button class="btn-copy-link" id="btn-copy-link">
+                    <span class="btn-text">Copy</span>
+                    <span class="btn-loading" style="display: none;">
+                        <div class="loading-spinner"></div>
+                    </span>
+                </button>
+            </div>
+            <div class="share-buttons">
+                <button class="share-btn-social share-btn-whatsapp" id="share-whatsapp" title="Share on WhatsApp">
+                    <i class="fab fa-whatsapp"></i>
+                </button>
+                <button class="share-btn-social share-btn-instagram" id="share-instagram" title="Share on Instagram">
+                    <i class="fab fa-instagram"></i>
+                </button>
+                <button class="share-btn-social share-btn-facebook" id="share-facebook" title="Share on Facebook">
+                    <i class="fab fa-facebook-f"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer id="footer" class="section-target">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-about">
+                    <div class="footer-logo">
+                        <a href="index.html" class="logo" style="font-family: 'Merriweather', serif; font-weight: 700; display:flex; align-items:center; gap:8px; height:50px;">
+                            <img src="logo2.webp" alt="Readora Logo" style="width:60px; height:60px; object-fit:contain; border-radius:50%;">
+                            <span style="font-size:22px;">READORA</span>
+                        </a>
+                    </div>
+                    <p>Your one-stop destination for all books. We offer a wide selection of books across all genres at competitive prices.</p>
+                    <div class="social-links">
+                        <a href="https://www.facebook.com/share/17JzLNsUGm/" class="social-link facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://www.instagram.com/readorabookshop?igsh=MWxvZDk4cmswMGk1MA==" class="social-link instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="tel:+919330233178" class="social-link call"><i class="fas fa-phone"></i></a>
+                        <a href="mailto:readora07@gmail.com" class="social-link email"><i class="fas fa-envelope"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-comments">
+                    <h3 class="footer-heading">Share Your Comments</h3>
+                    <form class="comment-form">
+                        <input type="text" name="name" placeholder="Your Name" required>
+                        <input type="email" name="email" placeholder="Email Address" required>
+                        <div class="star-rating">
+                            <i class="fas fa-star" data-value="1"></i><i class="fas fa-star" data-value="2"></i><i class="fas fa-star" data-value="3"></i><i class="fas fa-star" data-value="4"></i><i class="fas fa-star" data-value="5"></i>
+                        </div>
+                        <input type="hidden" name="rating" id="rating-input" value="0">
+                        <textarea name="message" placeholder="Your Comment (max 20 words)" required maxlength="400"></textarea>
+                        <div class="comment-word-count" aria-live="polite">0/20 words</div>
+                        <button type="submit">Send Comment</button>
+                    </form>
+                </div>
+
+                <div class="contact-info">
+                    <h3 class="footer-heading">Contact Us</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> Sajirhat,Madhyamgram,Kolkata-700130</p>
+                    <p><i class="fas fa-phone"></i> +91 9330233178</p>
+                    <p><i class="fas fa-envelope"></i>readora07@gmail.com</p>
+                </div>
+            </div>
+
+            <div class="copyright">
+                <p>&copy; 2020 Readora. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="readora-storage.js"></script>
+    <script src="config.js?v=12" defer></script>
+    <script src="global-ui.js?v=28" defer></script>
+    <script src="ebooks-app.js?v=7" defer></script>
+    <script src="chatbot-widget.js?v=16" defer></script>
+    <script src="swipe-handler.js?v=28" defer></script>
+    <script>
+    document.addEventListener('click', function (e) {
+        var link = e.target && e.target.closest ? e.target.closest('a[href="#footer"], a[href="#search"], a[href="#categories"], a[href="#ebook-section"]') : null;
+        if (!link) return;
+        var sel = link.getAttribute('href');
+        var target = document.querySelector(sel);
+        if (!target) return;
+        e.preventDefault();
+        document.documentElement.style.setProperty('scroll-behavior', 'smooth', 'important');
+        var top = target.getBoundingClientRect().top + window.pageYOffset - 70;
+        window.scrollTo({ top: top, behavior: 'smooth' });
+        if (sel === '#search') {
+            setTimeout(function() {
+                var inp = document.getElementById('search-input');
+                if (inp) inp.focus({ preventScroll: true });
+            }, 350);
+        }
+    }, true);
+    </script>
+    <script>
+    (function() {
+        var eSearch = document.querySelector('header nav a[href="#search"]');
+        var eCat = document.querySelector('header nav a[href="#categories"]');
+        var eBook = document.querySelector('header nav a[href="#ebook-section"], header nav a[href="ebooks.html"]');
+        var searchSec = document.getElementById('search');
+        var catSec = document.getElementById('categories');
+
+        function clearOtherHighlights() {
+            document.querySelectorAll('header nav a.active, header nav li.active').forEach(function(el) {
+                if (el !== eSearch && el !== eCat && el !== eBook) {
+                    el.classList.remove('active');
+                }
+            });
+        }
+
+        function setActive(el) {
+            clearOtherHighlights();
+            [eSearch, eCat, eBook].forEach(function(a) {
+                if (a) a.classList.remove('active');
+            });
+            if (el) el.classList.add('active');
+        }
+
+        if (eSearch) eSearch.addEventListener('click', function() { setActive(eSearch); });
+        if (eCat) eCat.addEventListener('click', function() { setActive(eCat); });
+        if (eBook) eBook.addEventListener('click', function() { setActive(eBook); });
+
+        function onScroll() {
+            var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+            if (y < 80) { setActive(eBook); return; }
+            var catTop = catSec ? (catSec.getBoundingClientRect().top + y - 160) : Infinity;
+            if (y >= catTop) setActive(eCat);
+            else if (searchSec) setActive(eSearch);
+        }
+        clearOtherHighlights();
+        document.addEventListener('DOMContentLoaded', clearOtherHighlights);
+        window.addEventListener('load', function() { clearOtherHighlights(); onScroll(); });
+        window.addEventListener('scroll', onScroll, { passive: true });
+    })();
+    </script>
+    <script>
+    (function() {
+        var SB_URL = 'https://bxivghromqjuzrsatisk.supabase.co';
+        var SB_KEY = 'sb_publishable_dxdXuhBao3X1D5n9PO_gqA_5Jr-ycXm';
+        var CACHE_KEY = 'readora_ebook_hero_assets_v1';
+        var FALLBACK_SLIDES = [
+            { url: 'ebook-hero.webp', alt_text: 'Readora Digital E-Books stack and tablet' },
+            { url: 'ebook-hero-2.webp', alt_text: 'Read Bengali and English e-books on your phone' },
+            { url: 'ebook-hero-3.webp', alt_text: 'Instant-read digital library on laptop and tablet' }
+        ];
+
+        var wrap = document.getElementById('ebook-hero-deck');
+        var stage = document.getElementById('ebook-deck-stage');
+        var dotsEl = document.getElementById('ebook-deck-dots');
+        if (!wrap || !stage) return;
+
+        var slides = FALLBACK_SLIDES.slice();
+        var cards = [];
+        var current = 0;
+        var timer = null;
+        var isAnimating = false;
+        var pointerStartX = null;
+
+        function posLabel(offset) {
+            if (offset === 0) return '0';
+            if (offset === 1) return '1';
+            if (offset === 2) return '2';
+            return 'hidden';
+        }
+
+        function updateDots() {
+            if (!dotsEl) return;
+            var dots = dotsEl.querySelectorAll('.ebook-deck-dot');
+            dots.forEach(function(d, idx) {
+                d.classList.toggle('active', idx === current);
+            });
+        }
+
+        function applyPositions() {
+            var n = cards.length;
+            if (!n) return;
+            for (var i = 0; i < n; i++) {
+                var offset = (i - current + n) % n;
+                cards[i].setAttribute('data-pos', posLabel(offset));
+                cards[i].classList.remove('is-swiping-out');
+            }
+            updateDots();
+        }
+
+        function nextSlide() {
+            if (isAnimating || cards.length < 2) return;
+            isAnimating = true;
+            var front = cards[current];
+            front.classList.add('is-swiping-out');
+            var nextIdx = (current + 1) % cards.length;
+            for (var i = 0; i < cards.length; i++) {
+                if (i === current) continue;
+                var newOffset = (i - nextIdx + cards.length) % cards.length;
+                cards[i].setAttribute('data-pos', posLabel(newOffset));
+            }
+            current = nextIdx;
+            updateDots();
+            setTimeout(function() {
+                front.style.transition = 'none';
+                front.classList.remove('is-swiping-out');
+                front.setAttribute('data-pos', posLabel(cards.length - 1));
+                void front.offsetWidth;
+                front.style.transition = '';
+                isAnimating = false;
+            }, 560);
+        }
+
+        function goTo(targetIdx) {
+            if (isAnimating || targetIdx === current || targetIdx < 0 || targetIdx >= cards.length) return;
+            current = targetIdx;
+            applyPositions();
+            restartTimer();
+        }
+
+        function renderDeck(list) {
+            slides = (Array.isArray(list) && list.length >= 2) ? list : FALLBACK_SLIDES.slice();
+            current = 0;
+            stage.innerHTML = '';
+            if (dotsEl) dotsEl.innerHTML = '';
+            cards = slides.map(function(s, idx) {
+                var card = document.createElement('div');
+                card.className = 'ebook-deck-card';
+                card.setAttribute('data-pos', posLabel(idx));
+                var img = document.createElement('img');
+                img.src = s.url;
+                img.alt = s.alt_text || ('Readora E-Book slide ' + (idx + 1));
+                img.loading = idx === 0 ? 'eager' : 'lazy';
+                img.referrerPolicy = 'no-referrer';
+                img.onerror = function() {
+                    var fb = FALLBACK_SLIDES[idx % FALLBACK_SLIDES.length];
+                    if (img.src !== fb.url && !img.dataset.fbDone) {
+                        img.dataset.fbDone = '1';
+                        img.src = fb.url;
+                    }
+                };
+                card.appendChild(img);
+                stage.appendChild(card);
+
+                var dot = document.createElement('button');
+                dot.type = 'button';
+                dot.className = 'ebook-deck-dot' + (idx === 0 ? ' active' : '');
+                dot.setAttribute('aria-label', 'Show slide ' + (idx + 1));
+                dot.addEventListener('click', function() { goTo(idx); });
+                if (dotsEl) dotsEl.appendChild(dot);
+
+                return card;
+            });
+            restartTimer();
+        }
+
+        function stopTimer() {
+            if (timer) { clearInterval(timer); timer = null; }
+        }
+        function restartTimer() {
+            stopTimer();
+            if (cards.length < 2) return;
+            timer = setInterval(nextSlide, 3200);
+        }
+
+        stage.addEventListener('click', function() {
+            nextSlide();
+            restartTimer();
+        });
+        wrap.addEventListener('mouseenter', stopTimer);
+        wrap.addEventListener('mouseleave', restartTimer);
+
+        stage.addEventListener('pointerdown', function(e) {
+            pointerStartX = e.clientX;
+            stopTimer();
+        });
+        stage.addEventListener('pointerup', function(e) {
+            if (pointerStartX !== null) {
+                var dx = e.clientX - pointerStartX;
+                if (Math.abs(dx) > 36) {
+                    nextSlide();
+                }
+            }
+            pointerStartX = null;
+            restartTimer();
+        });
+        stage.addEventListener('pointercancel', function() {
+            pointerStartX = null;
+            restartTimer();
+        });
+
+        renderDeck(FALLBACK_SLIDES);
+
+        function applyRemote(rows) {
+            if (!Array.isArray(rows) || !rows.length) return;
+            var cleaned = rows
+                .filter(function(r) { return r && r.asset_key && r.url; })
+                .sort(function(a, b) {
+                    var na = parseInt((a.asset_key.match(/\d+/) || ['0'])[0], 10);
+                    var nb = parseInt((b.asset_key.match(/\d+/) || ['0'])[0], 10);
+                    return na - nb;
+                });
+            if (cleaned.length >= 2) {
+                renderDeck(cleaned);
+            }
+        }
+
+        try {
+            var cached = localStorage.getItem(CACHE_KEY);
+            if (cached) {
+                var parsed = JSON.parse(cached);
+                if (parsed && parsed.ts && (Date.now() - parsed.ts < 24 * 60 * 60 * 1000) && Array.isArray(parsed.rows) && parsed.rows.length) {
+                    applyRemote(parsed.rows);
+                    return;
+                }
+            }
+        } catch (_) {}
+
+        fetch(SB_URL + '/rest/v1/site_assets?select=asset_key,url,alt_text&asset_key=like.ebook_hero_%25&order=asset_key.asc', {
+            headers: { apikey: SB_KEY }
+        })
+        .then(function(r) { return r.ok ? r.json() : []; })
+        .then(function(rows) {
+            if (Array.isArray(rows) && rows.length) {
+                try {
+                    localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), rows: rows }));
+                } catch (_) {}
+                applyRemote(rows);
+            }
+        })
+        .catch(function() {});
+    })();
+    </script>
+</body>
+</html>

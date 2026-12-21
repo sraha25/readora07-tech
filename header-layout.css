@@ -1,0 +1,410 @@
+/* Shared header layout loaded before the page renders. */
+header {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 1000;
+}
+body { padding-top: 70px; }
+.header-right-icons .cart-icon { display: none !important; }
+.login-icon {
+    color: inherit;
+    font-size: 1.35rem;
+    line-height: 1;
+    text-decoration: none;
+    transition: color .2s ease;
+}
+.login-icon:hover, .login-icon:focus-visible { color: var(--accent, #4fc3a1); }
+
+@media (min-width: 769px) {
+    header { min-height: 86px; padding: 4px 0 !important; }
+    header .header-content {
+        display: grid !important;
+        grid-template-columns: max-content minmax(0, 1fr) max-content;
+        align-items: center;
+        min-height: 72px;
+        gap: 12px;
+    }
+    header .header-content > .logo { justify-self: start; min-width: max-content; white-space: nowrap; }
+    header .logo img { width: 64px !important; height: 64px !important; }
+    header .logo span { font-size: 32px !important; }
+    header .header-content > nav { justify-self: stretch; flex: initial; min-width: 0; width: 100%; justify-content: center; }
+    header nav ul { width: 100%; min-width: 0; justify-content: center; flex-wrap: nowrap; }
+    header nav ul { gap: 2px; }
+    header nav ul > li { flex: 0 0 auto; margin: 0 !important; white-space: nowrap; }
+    header nav ul > li:nth-child(1) { width: 78px; }
+    header nav ul > li:nth-child(2) { width: 80px; }
+    header nav ul > li:nth-child(3) { width: 82px; }
+    header nav ul > li:nth-child(4) { width: 132px; }
+    header nav ul > li:nth-child(5) { width: 140px; }
+    header nav ul > li:nth-child(6) { width: 130px; }
+    header nav ul > li:nth-child(7) { width: 130px; }
+    header nav ul > li > a { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 40px; padding: 6px 5px; font-size: 17px; white-space: nowrap; }
+    header nav ul li.dropdown .dropdown-menu { width: max-content; min-width: 160px; }
+    header nav ul li.dropdown .dropdown-menu li { width: auto !important; }
+    header nav ul li.dropdown .dropdown-menu li a { justify-content: flex-start; }
+    header .header-content > .header-right-icons { justify-self: end; flex: initial; gap: 14px; }
+    header .login-icon { font-size: 1.35rem; }
+    body { padding-top: 94px; }
+}
+
+@media (min-width: 769px) and (max-width: 1100px) {
+    header .header-content { grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 6px; }
+    header .logo img { width: 58px !important; height: 58px !important; }
+    header .logo span { font-size: 24px !important; }
+    header nav ul > li:nth-child(1) { width: 60px; }
+    header nav ul > li:nth-child(2) { width: 66px; }
+    header nav ul > li:nth-child(3) { width: 68px; }
+    header nav ul > li:nth-child(4) { width: 102px; }
+    header nav ul > li:nth-child(5) { width: 110px; }
+    header nav ul > li:nth-child(6) { width: 100px; }
+    header nav ul > li:nth-child(7) { width: 100px; }
+    header nav ul > li > a { font-size: 13.5px; padding: 6px 4px; }
+}
+
+@media (min-width: 769px) and (max-width: 850px) {
+    header .header-content { grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 4px; }
+    header .logo img { width: 46px !important; height: 46px !important; }
+    header .logo span { font-size: 20px !important; }
+    header nav ul > li:nth-child(1) { width: 50px; }
+    header nav ul > li:nth-child(2) { width: 56px; }
+    header nav ul > li:nth-child(3) { width: 56px; }
+    header nav ul > li:nth-child(4) { width: 88px; }
+    header nav ul > li:nth-child(5) { width: 95px; }
+    header nav ul > li:nth-child(6) { width: 80px; }
+    header nav ul > li:nth-child(7) { width: 84px; }
+    header nav ul > li > a { font-size: 11.5px; padding: 5px 2px; }
+}
+
+/* Shift logo cleanly left & balance 8 navbar items evenly */
+@media (min-width: 769px) {
+    header .header-content {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+    }
+    header nav ul {
+        gap: 6px !important;
+    }
+    header nav ul > li,
+    header nav ul > li:nth-child(1),
+    header nav ul > li:nth-child(2),
+    header nav ul > li:nth-child(3),
+    header nav ul > li:nth-child(4),
+    header nav ul > li:nth-child(5),
+    header nav ul > li:nth-child(6),
+    header nav ul > li:nth-child(7),
+    header nav ul > li:nth-child(8) {
+        width: auto !important;
+    }
+    header nav ul > li > a {
+        padding: 6px 12px !important;
+        border-radius: 6px;
+        transition: color 0.18s ease, background-color 0.18s ease;
+    }
+}
+
+/* Compact Ebook Promo / Hero Section (About-page two-column style) */
+.ebook-promo-section {
+    padding: 56px 0;
+    background: linear-gradient(135deg, #f0fdfa 0%, #fffbeb 100%);
+    border-top: 1px solid #ccfbf1;
+    border-bottom: 1px solid #ccfbf1;
+}
+.ebook-promo-grid {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    flex-wrap: wrap;
+}
+.ebook-promo-media {
+    flex: 1 1 320px;
+    max-width: 440px;
+    margin: 0 auto;
+}
+.ebook-promo-media img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(15, 118, 110, 0.14);
+}
+.ebook-promo-copy {
+    flex: 1 1 340px;
+    text-align: left;
+}
+.ebook-promo-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: #ccfbf1;
+    color: #0f766e;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    margin-bottom: 12px;
+}
+.ebook-promo-copy h2 {
+    font-family: 'Merriweather', serif;
+    font-size: 1.85rem;
+    color: #134e4a;
+    margin: 0 0 12px;
+    line-height: 1.3;
+}
+.ebook-promo-copy p {
+    color: #334155;
+    font-size: 0.98rem;
+    line-height: 1.7;
+    margin: 0 0 18px;
+}
+.ebook-promo-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 24px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #10b981, #0d9488);
+    color: #ffffff !important;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.95rem;
+    box-shadow: 0 6px 18px rgba(13, 148, 136, 0.28);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.ebook-promo-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(13, 148, 136, 0.34);
+}
+@media (max-width: 768px) {
+    .ebook-promo-section {
+        padding: 38px 0;
+    }
+    .ebook-promo-grid {
+        gap: 24px;
+    }
+    .ebook-promo-copy {
+        text-align: center;
+    }
+    .ebook-promo-copy h2 {
+        font-size: 1.45rem;
+    }
+}
+
+/* === E-Book page navbar rules (strictly scoped to ebooks.html) === */
+body.is-ebooks-page header nav ul > li > a {
+    color: #ffffff !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+body.is-ebooks-page header nav ul > li > a:hover,
+body.is-ebooks-page header nav ul > li > a:focus-visible {
+    color: var(--accent, #4fc3a1) !important;
+}
+body.is-ebooks-page header nav ul > li > a.active,
+body.is-ebooks-page header nav ul > li.dropdown.active > a,
+body.is-ebooks-page header nav ul > li.dropdown > a.active {
+    color: #ffffff !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+body.is-ebooks-page header nav ul > li > a.ebook-nav-green {
+    color: var(--accent, #4fc3a1) !important;
+    font-weight: 600 !important;
+}
+body.is-ebooks-page header nav ul > li > a.ebook-nav-green.active {
+    color: var(--accent, #4fc3a1) !important;
+    background: rgba(255, 255, 255, 0.16) !important;
+}
+body.is-ebooks-page header nav ul li.dropdown .dropdown-menu li a {
+    color: inherit !important;
+    background: transparent !important;
+}
+
+/* === Stacked Infinite Card-Deck Carousel for #ebook-section === */
+.ebook-deck-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
+    padding-right: 28px;
+    user-select: none;
+    touch-action: pan-y;
+}
+.ebook-deck-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    cursor: grab;
+}
+.ebook-deck-stage:active {
+    cursor: grabbing;
+}
+.ebook-deck-card {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fffbeb;
+    box-shadow: 0 12px 28px rgba(15, 118, 110, 0.14);
+    border: 1px solid rgba(15, 118, 110, 0.08);
+    transition: transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1),
+                opacity 0.55s ease,
+                box-shadow 0.4s ease;
+    will-change: transform, opacity;
+}
+.ebook-deck-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 0;
+    box-shadow: none;
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+.ebook-deck-card[data-pos="0"] {
+    z-index: 4;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+}
+.ebook-deck-card[data-pos="1"] {
+    z-index: 3;
+    opacity: 0.92;
+    transform: translate3d(16px, 6px, 0) scale(0.94);
+    box-shadow: 0 8px 20px rgba(15, 118, 110, 0.10);
+}
+.ebook-deck-card[data-pos="2"] {
+    z-index: 2;
+    opacity: 0.80;
+    transform: translate3d(30px, 12px, 0) scale(0.88);
+    box-shadow: 0 6px 16px rgba(15, 118, 110, 0.08);
+}
+.ebook-deck-card[data-pos="hidden"] {
+    z-index: 1;
+    opacity: 0;
+    transform: translate3d(36px, 14px, 0) scale(0.84);
+}
+.ebook-deck-card.is-swiping-out {
+    z-index: 5;
+    opacity: 0;
+    transform: translate3d(-115%, -6px, 0) rotate(-9deg) scale(0.96);
+}
+.ebook-deck-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 22px;
+    padding-right: 0;
+}
+.ebook-deck-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    border: none;
+    padding: 0;
+    background: #99f6e4;
+    cursor: pointer;
+    transition: width 0.25s ease, background-color 0.25s ease;
+}
+.ebook-deck-dot.active {
+    width: 22px;
+    background: #0d9488;
+}
+@media (max-width: 768px) {
+    .ebook-deck-wrap {
+        max-width: 310px;
+        padding-right: 22px;
+    }
+    .ebook-deck-card[data-pos="1"] {
+        transform: translate3d(12px, 5px, 0) scale(0.94);
+    }
+    .ebook-deck-card[data-pos="2"] {
+        transform: translate3d(22px, 10px, 0) scale(0.88);
+    }
+}
+
+/* === E-Book Hero 2x2 Feature Points === */
+.ebook-features-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    margin-top: 20px;
+}
+.ebook-feature-item {
+    text-align: left;
+}
+.ebook-feature-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 0.96rem;
+    color: #134e4a;
+    margin-bottom: 4px;
+}
+.ebook-feature-head i {
+    color: #10b981;
+    font-size: 1rem;
+    width: 18px;
+    text-align: center;
+}
+.ebook-promo-copy .ebook-feature-item p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: #475569;
+}
+@media (max-width: 768px) {
+    .ebook-features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 16px;
+        text-align: left;
+    }
+    .ebook-feature-item {
+        text-align: left;
+    }
+}
+@media (max-width: 480px) {
+    .ebook-features-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+}
+
+/* === E-Book Deck Size & Mobile Center Overrides === */
+.ebook-promo-media.ebook-promo-media-lg {
+    flex: 1 1 420px;
+    max-width: 520px;
+}
+.ebook-deck-wrap {
+    max-width: 500px;
+    padding-right: 34px;
+}
+.ebook-deck-dots {
+    display: none !important;
+}
+@media (max-width: 768px) {
+    .ebook-promo-media.ebook-promo-media-lg {
+        flex: 1 1 100%;
+        max-width: 390px;
+    }
+    .ebook-deck-wrap {
+        max-width: 370px;
+        padding-right: 24px;
+    }
+    .ebook-features-grid {
+        text-align: center;
+    }
+    .ebook-feature-item {
+        text-align: center;
+    }
+    .ebook-feature-head {
+        justify-content: center;
+    }
+    .ebook-promo-copy .ebook-feature-item p {
+        text-align: center;
+    }
+}

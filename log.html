@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/webp" href="logo2.webp">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <title>Secure Auth System</title>
+    <meta name="description" content="Readora - Your premium online bookstore for Bengali and English literature.">
+    <meta property="og:title" content="Readora - Online Book Store">
+    <meta property="og:image" content="https://readora-onlinebookstore.netlify.app/logo2.webp">
+    <meta property="og:description" content="Discover your next favorite book at Readora.">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #57B894;
+            --secondary-color: #4EA685;
+            --white: #ffffff;
+            --gray: #f0f0f0;
+        }
+
+        * { font-family: 'Poppins', sans-serif; margin: 0; padding: 0; box-sizing: border-box; }
+        body { height: 100vh; overflow: hidden; background-color: #f0f2f5; }
+
+        .back-button {
+            position: fixed;
+            top: 22px;
+            left: 22px;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.96);
+            color: var(--secondary-color);
+            font-size: 1rem;
+            text-decoration: none;
+            box-shadow: 0 4px 14px rgba(31, 98, 73, 0.18);
+            transition: background-color 0.2s, color 0.2s, transform 0.2s;
+        }
+        .back-button:hover { background: var(--secondary-color); color: var(--white); transform: translateX(-2px); }
+
+        .container { position: relative; width: 100%; height: 100vh; background-color: var(--white); overflow: hidden; }
+
+        .container::before {
+            content: "";
+            position: absolute;
+            height: 2000px;
+            width: 2000px;
+            top: -10%;
+            right: 48%;
+            transform: translateY(-50%);
+            background-image: linear-gradient(-45deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            z-index: 10;
+            transition: 1.8s ease-in-out;
+            border-radius: 50%;
+        }
+
+        .container.sign-up::before { transform: translate(100%, -50%); right: 52%; }
+
+        .forms-container { position: absolute; width: 100%; height: 100%; top: 0; left: 0; }
+        .signin-signup { position: absolute; top: 50%; transform: translate(-50%, -50%); left: 75%; width: 50%; transition: 1s 0.7s ease-in-out; display: grid; grid-template-columns: 1fr; z-index: 5; }
+        .container.sign-up .signin-signup { left: 25%; }
+
+        .form { display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 0 5rem; transition: all 0.2s 0.7s; overflow: hidden; grid-column: 1 / 2; grid-row: 1 / 2; }
+        .form.sign-up-form { opacity: 0; z-index: 1; pointer-events: none; }
+        .form.sign-in-form { z-index: 2; }
+        .container.sign-up .form.sign-in-form { opacity: 0; z-index: 1; pointer-events: none; }
+        .container.sign-up .form.sign-up-form { opacity: 1; z-index: 2; pointer-events: all; }
+
+        .form-card { background: var(--white); padding: 40px; border-radius: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); width: 100%; max-width: 380px; text-align: center; }
+        .form-card h3 { margin-bottom: 8px; color: #333; }
+
+        /* Registration card is taller (seller details): scroll inside the card */
+        .form-card.tall { padding: 28px 32px; max-height: 88vh; overflow-y: auto; }
+        .form-card.tall .input-field { height: 48px; margin: 6px 0; }
+        .form-card.tall .input-field i { line-height: 48px; }
+        .form-card.tall::-webkit-scrollbar { width: 6px; }
+        .form-card.tall::-webkit-scrollbar-thumb { background: #cfd8d4; border-radius: 6px; }
+        .section-label { font-size: .8rem; font-weight: 600; text-align: left; margin: 10px 4px 2px; color: var(--secondary-color); }
+
+        .input-field { width: 100%; background-color: var(--gray); margin: 10px 0; height: 55px; border-radius: 12px; display: grid; grid-template-columns: 15% 85%; padding: 0 0.4rem; position: relative; overflow: hidden; }
+        .input-field.has-eye { grid-template-columns: 15% 70% 15%; }
+        .input-field i { text-align: center; line-height: 55px; color: #acacac; font-size: 1.1rem; }
+        .input-field i.eye { cursor: pointer; }
+        .input-field input { background: none; outline: none; border: none; font-weight: 600; font-size: 1rem; color: #333; min-width: 0; }
+        .input-field input:-webkit-autofill,
+        .input-field input:-webkit-autofill:hover,
+        .input-field input:-webkit-autofill:focus,
+        .input-field input:-webkit-autofill:active {
+            -webkit-box-shadow: 0 0 0 1000px var(--gray) inset !important;
+            box-shadow: 0 0 0 1000px var(--gray) inset !important;
+            -webkit-text-fill-color: #333 !important;
+            caret-color: #333;
+            transition: background-color 9999s ease-in-out 0s;
+        }
+
+        .btn { width: 100%; background-color: var(--primary-color); border: none; height: 49px; border-radius: 12px; color: #fff; text-transform: uppercase; font-weight: 600; margin: 10px 0; cursor: pointer; transition: 0.5s; }
+        .btn:hover { background-color: var(--secondary-color); }
+        .btn:disabled { opacity: .7; cursor: not-allowed; }
+        .link { cursor: pointer; font-size: 0.8rem; margin: 10px 0; color: #555; }
+        .link:hover { color: var(--primary-color); }
+        .switch { font-size: 0.9rem; }
+        .switch b { color: var(--primary-color); cursor: pointer; }
+
+        .panels-container { position: absolute; height: 100%; width: 100%; top: 0; left: 0; display: grid; grid-template-columns: repeat(2, 1fr); }
+        .panel { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 12; transition: transform 0.9s ease-in-out; transition-delay: 0.6s; }
+        .left-panel { pointer-events: all; padding: 3rem 17% 2rem 12%; }
+        .right-panel { pointer-events: none; padding: 3rem 12% 2rem 17%; transform: translateX(800px); }
+        .panel h2 { color: #fff; font-weight: 800; font-size: 3.5rem; }
+        .container.sign-up .left-panel { transform: translateX(-800px); pointer-events: none; }
+        .container.sign-up .right-panel { transform: translateX(0); pointer-events: all; }
+
+        @media (max-width: 1024px) {
+            /* Mobile / tablet: stacked layout. Green curved header on top, card below, the page scrolls. */
+            html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+            body { min-height: 100vh; min-height: 100dvh; }
+            .container { height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; background-color: #f0f2f5; }
+
+            .container::before,
+            .container.sign-up::before {
+                top: 0; left: 0; right: auto; bottom: auto;
+                width: 100%; height: 230px;
+                transform: none;
+                border-radius: 0 0 50% 50% / 0 0 60px 60px;
+                transition: none;
+                z-index: 0; /* green header sits behind the card */
+            }
+
+            .forms-container { position: relative; height: auto; min-height: inherit; }
+            .signin-signup,
+            .container.sign-up .signin-signup {
+                position: relative; top: auto; left: auto; transform: none;
+                width: 100%; transition: none;
+                padding: 100px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .form { padding: 0; overflow: visible; opacity: 1; transition: none; pointer-events: auto; }
+            .form.sign-up-form,
+            .container.sign-up .form.sign-in-form { display: none; }
+            .container.sign-up .form.sign-up-form { display: flex; opacity: 1; pointer-events: auto; }
+
+            .form-card,
+            .form-card.tall { max-width: 500px; margin: 0 auto; padding: 30px 28px; max-height: none; overflow: visible; }
+            .form-card.tall .input-field { height: 50px; }
+            .form-card.tall .input-field i { line-height: 50px; }
+            .input-field { grid-template-columns: 48px minmax(0, 1fr); height: 52px; }
+            .input-field.has-eye { grid-template-columns: 48px minmax(0, 1fr) 42px; }
+            .input-field i { line-height: 52px; }
+            .input-field input { font-size: 16px; } /* 16px stops iOS zooming into the field */
+
+            .panels-container {
+                position: absolute; top: 0; left: 0; width: 100%; height: 100px;
+                display: flex; pointer-events: none;
+            }
+            .panel,
+            .left-panel,
+            .right-panel,
+            .container.sign-up .left-panel,
+            .container.sign-up .right-panel {
+                width: 100%; height: 100%; padding: env(safe-area-inset-top, 0px) 16px 0;
+                transform: none; transition: none; pointer-events: none;
+            }
+            .right-panel,
+            .container.sign-up .left-panel { display: none; }
+            .container.sign-up .right-panel { display: flex; }
+            .panel h2 { font-size: 2rem; }
+        }
+
+        @media (max-width: 600px) {
+            .container::before,
+            .container.sign-up::before { height: 205px; }
+            .signin-signup,
+            .container.sign-up .signin-signup { padding-top: 94px; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+            .form-card,
+            .form-card.tall { max-width: 440px; padding: 26px 20px; border-radius: 20px; }
+            .form-card h3 { font-size: 1.15rem; }
+            .panel h2 { font-size: 1.8rem; }
+            .back-button { top: max(14px, env(safe-area-inset-top, 0px)); left: 14px; width: 40px; height: 40px; }
+        }
+
+        @media (max-width: 380px) {
+            .signin-signup,
+            .container.sign-up .signin-signup { padding-left: 10px; padding-right: 10px; }
+            .form-card,
+            .form-card.tall { padding: 22px 14px; }
+        }
+
+                .pin-dropdown-wrap { position: relative; width: 100%; }
+        .pin-dropdown-list { position: absolute; top: calc(100% - 4px); left: 0; right: 0; background: #fff; border: 1px solid #d5e5de; border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.14); max-height: 210px; overflow-y: auto; z-index: 60; display: none; text-align: left; }
+        .pin-dropdown-list.open { display: block; }
+        .pin-dd-item { padding: 9px 14px; font-size: 0.86rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid #f1f5f3; color: #222; }
+        .pin-dd-item:last-child { border-bottom: none; }
+        .pin-dd-item:hover { background: #edf8f3; }
+        .pin-dd-code { font-weight: 700; color: #2b6e55; white-space: nowrap; }
+        .pin-dd-meta { font-size: 0.8rem; color: #555; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pin-dd-empty { padding: 10px 14px; font-size: 0.82rem; color: #b91c1c; text-align: center; }
+        .pin-only-note { font-size: 0.74rem; color: #2b6e55; text-align: left; margin: -2px 4px 8px; font-weight: 500; }
+        .input-field.has-arrow { grid-template-columns: 15% 70% 15%; }
+        .input-field i.dd-arrow { cursor: pointer; color: #666; font-size: 0.9rem; transition: transform 0.2s; }
+        .pin-dropdown-wrap.open .input-field i.dd-arrow { transform: rotate(180deg); color: var(--secondary-color); }
+                .input-field.has-clear { grid-template-columns: 15% 70% 15%; }
+        .input-field.has-pin-ctrl { grid-template-columns: 15% 58% 13% 14%; }
+        .input-field.has-pin-ctrl input { grid-column: 2; }
+        .input-field.has-pin-ctrl i.clear-x { grid-column: 3; }
+        .input-field.has-pin-ctrl i.dd-arrow { grid-column: 4; justify-self: center; }
+        .input-field.has-clear input { grid-column: 2; }
+        .input-field.has-clear i.clear-x { grid-column: 3; }
+        .input-field i.clear-x { cursor: pointer; color: #888; font-size: 0.95rem; display: none; }
+        .input-field i.clear-x.visible { display: inline-block; }
+        .input-field i.clear-x:hover { color: #c0392b; }
+        .field-dup-msg { font-size: 0.75rem; color: #dc2626; font-weight: 600; text-align: left; margin: -4px 6px 6px; display: none; }
+        .field-dup-msg.show { display: block; }
+        @media (max-width: 1024px) {
+            .input-field.has-clear { grid-template-columns: 48px minmax(0, 1fr) 38px; }
+            .input-field.has-pin-ctrl { grid-template-columns: 48px minmax(0, 1fr) 32px 36px; }
+        }
+        .live-loc-row { display: flex; justify-content: flex-end; margin: -2px 2px 6px; }
+        .live-loc-btn { border: 1px solid #cce7dc; background: #eef9f4; color: #1f6b50; font-size: 0.76rem; font-weight: 600; padding: 5px 11px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: background 0.2s; }
+        .live-loc-btn:hover { background: #dcf3e9; }
+        .live-loc-btn:disabled { opacity: 0.65; cursor: wait; }
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear { display: none !important; }
+        @media (max-width: 1024px) {
+            .input-field.has-arrow { grid-template-columns: 48px minmax(0, 1fr) 42px; }
+        }
+        .hidden { display: none !important; }
+        .loader { border: 2px solid #f3f3f3; border-top: 2px solid var(--white); border-radius: 50%; width: 16px; height: 16px; animation: spin 1s linear infinite; display: inline-block; margin-right: 8px; vertical-align: middle; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+    <script src="security-utils.js"></script>
+    <link rel="stylesheet" href="readora-theme.css">
+    <script src="readora-store.js"></script>
+    <script src="readora-supabase.js?v=9"></script>
+</head>
+<body class="container sign-in" id="container">
+    <a class="back-button" href="index.html" aria-label="Back to home" title="Back to home"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+    <div class="forms-container">
+        <div class="signin-signup">
+
+            <!-- SIGN IN  (also used for "Forgot password") -->
+            <div class="form sign-in-form">
+                <div class="form-card">
+                    <h3 id="loginTitle">Sign in</h3>
+                    <div class="input-field">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="text" id="loginEmail" placeholder="Gmail or Admin ID" autocomplete="off" autocapitalize="none" spellcheck="false">
+                    </div>
+                    <div class="input-field has-eye" id="loginPassBox">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="loginPass" placeholder="Password" autocomplete="new-password">
+                        <i class="fa-solid fa-eye eye" onclick="togglePass('loginPass', this)"></i>
+                    </div>
+                    <div class="input-field hidden" id="loginOtpBox">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <input type="text" id="loginOTP" placeholder="Enter 6-Digit OTP" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+                    </div>
+                    <button id="loginBtn" class="btn" onclick="processAction()">Sign in</button>
+                    <p class="link" id="forgotLink" onclick="setMode('forgot')">Forgot password?</p>
+                    <p class="link hidden" id="loginResend" onclick="resendOtp()">Didn't get it? Resend OTP</p>
+                    <p class="switch" id="loginSwitch">Want to sell on Readora? <b onclick="goSignup()">Become a seller</b></p>
+                </div>
+            </div>
+
+            <!-- SELLER REGISTRATION -->
+            <div class="form sign-up-form">
+                <div class="form-card tall">
+                    <h3>Seller registration</h3>
+
+                    <div id="signupFields">
+                        <div class="input-field">
+                            <i class="fa-solid fa-user"></i>
+                            <input type="text" id="regName" placeholder="Full Name" autocomplete="name">
+                        </div>
+                        <div class="input-field">
+                            <i class="fa-solid fa-envelope"></i>
+                            <input type="email" id="regEmail" placeholder="Email" autocomplete="email" oninput="onRegEmailInput()" onblur="checkRegEmailDup(true)">
+                        </div>
+                        <div id="regEmailDupMsg" class="field-dup-msg"></div>
+                        <div class="input-field">
+                            <i class="fa-brands fa-whatsapp"></i>
+                            <input type="tel" id="regPhone" placeholder="WhatsApp number" maxlength="10" inputmode="numeric" autocomplete="tel" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10);onRegPhoneInput()" onblur="checkRegPhoneDup(true)">
+                        </div>
+                        <div id="regPhoneDupMsg" class="field-dup-msg"></div>
+
+
+                        <div class="input-field">
+                            <i class="fa-solid fa-store"></i>
+                            <input type="text" id="shopName" placeholder="Store Name / Your Name">
+                        </div>
+                                                <div class="pin-dropdown-wrap" id="shopPinWrap">
+                            <div class="input-field has-pin-ctrl">
+                                <i class="fa-solid fa-map-pin"></i>
+                                <input type="text" id="shopPin" placeholder="PIN Code" maxlength="6" inputmode="numeric" autocomplete="off" onfocus="openSellerPinDropdown()" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6);syncLogClear('shopPin');filterSellerPinDropdown()">
+                                <i class="fa-solid fa-xmark clear-x" id="clear_shopPin" onclick="clearLogField('shopPin')" aria-label="Clear PIN"></i>
+                                <i class="fa-solid fa-chevron-down dd-arrow" onclick="toggleSellerPinDropdown()" aria-label="Toggle PIN list"></i>
+                            </div>
+                            <div id="shopPinDropdown" class="pin-dropdown-list"></div>
+                        </div>
+                        <div class="input-field has-clear">
+                            <i class="fa-solid fa-city"></i>
+                            <input type="text" id="shopCity" placeholder="City" autocomplete="address-level2" oninput="syncLogClear('shopCity')">
+                            <i class="fa-solid fa-xmark clear-x" id="clear_shopCity" onclick="clearLogField('shopCity')" aria-label="Clear City"></i>
+                        </div>
+                        <div class="input-field has-clear">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <input type="text" id="shopAddress" placeholder="Address (house, street, area)" autocomplete="street-address" oninput="syncLogClear('shopAddress')">
+                            <i class="fa-solid fa-xmark clear-x" id="clear_shopAddress" onclick="clearLogField('shopAddress')" aria-label="Clear Address"></i>
+                        </div>
+
+                        <div class="input-field has-eye">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password" id="regPass" placeholder="Password (Min 6 chars)" autocomplete="new-password">
+                            <i class="fa-solid fa-eye eye" onclick="togglePass('regPass', this)"></i>
+                        </div>
+                    </div>
+
+                    <div class="input-field hidden" id="regOtpBox">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <input type="text" id="regOTP" placeholder="Enter 6-Digit OTP" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+                    </div>
+
+                    <button id="regBtn" class="btn" onclick="processAction()">Send OTP</button>
+                    <p class="link hidden" id="regResend" onclick="resendOtp()">Didn't get it? Resend OTP</p>
+                    <p class="link hidden" id="regBack" onclick="backToDetails()">&larr; Edit my details</p>
+                    <p class="switch">Already have an account? <b onclick="goLogin()">Sign in here</b></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panels-container">
+        <div class="panel left-panel"><h2>Welcome</h2></div>
+        <div class="panel right-panel"><h2>Join with us</h2></div>
+    </div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbytkKNosSa4ntwBl7RqFn0JtxK4Gy8EkoiWTgaSgjl_OcMoB-25C4qmTsWCbx46oRn-XQ/exec";
+    let currentMode = 'login';   // 'login' | 'forgot' | 'signup'
+    let isOtpSent = false;
+
+    const container = document.getElementById('container');
+    const $ = id => document.getElementById(id);
+    
+    let sellerPinList = [];
+    let sellerPinMap = new Map();
+
+    function rebuildSellerPinMap(rows) {
+        if (Array.isArray(rows)) {
+            sellerPinList = rows.map(r => ({
+                pincode: String(r.pincode || '').trim(),
+                city: String(r.city || '').trim(),
+                area: String(r.area || '').trim()
+            }))
+            .filter(r => /^\d{6}$/.test(r.pincode))
+            .sort((a, b) => a.pincode.localeCompare(b.pincode));
+            sellerPinMap = new Map(sellerPinList.map(r => [r.pincode, r]));
+        }
+    }
+
+    async function loadServiceablePins() {
+        try {
+            let rows = null;
+            if (typeof fetchSellerPincodesFast === 'function') {
+                rows = await fetchSellerPincodesFast();
+            } else {
+                const r = await fetch('https://bxivghromqjuzrsatisk.supabase.co/rest/v1/seller_serviceable_pincodes?select=id,pincode,city,area&order=pincode.asc&limit=1000', {
+                    cache: 'no-store',
+                    headers: { apikey: 'sb_publishable_dxdXuhBao3X1D5n9PO_gqA_5Jr-ycXm' }
+                });
+                if (r.ok) rows = await r.json();
+            }
+            if (Array.isArray(rows)) {
+                rebuildSellerPinMap(rows);
+                const dd = $('shopPinDropdown');
+                if (dd && dd.classList.contains('open')) renderSellerPinDropdown($('shopPin').value);
+            }
+        } catch (e) { console.error('Failed to load seller PIN codes from Supabase:', e); }
+    }
+    loadServiceablePins();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) loadServiceablePins(); });
+
+    function renderSellerPinDropdown(query) {
+        const dd = $('shopPinDropdown');
+        if (!dd) return;
+        const q = String(query || '').trim().toLowerCase();
+        const matches = sellerPinList.filter(r =>
+            !q ||
+            r.pincode.includes(q) ||
+            r.city.toLowerCase().includes(q) ||
+            r.area.toLowerCase().includes(q)
+        );
+        dd.innerHTML = '';
+        if (!matches.length) {
+            const empty = document.createElement('div');
+            empty.className = 'pin-dd-empty';
+            empty.textContent = 'Not serviceable — only listed PIN codes can create a seller account.';
+            dd.appendChild(empty);
+            return;
+        }
+        matches.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'pin-dd-item';
+            const codeSpan = document.createElement('span');
+            codeSpan.className = 'pin-dd-code';
+            codeSpan.textContent = item.pincode;
+            const metaSpan = document.createElement('span');
+            metaSpan.className = 'pin-dd-meta';
+            metaSpan.textContent = item.city;
+            row.append(codeSpan, metaSpan);
+            row.onmousedown = (ev) => {
+                ev.preventDefault();
+                selectSellerPin(item);
+            };
+            dd.appendChild(row);
+        });
+    }
+
+    async function lookupIndiaPostPin(pin) {
+        try {
+            const resp = await fetch('https://api.postalpincode.in/pincode/' + encodeURIComponent(pin));
+            const data = await resp.json();
+            const entry = Array.isArray(data) ? data[0] : null;
+            if (!entry || entry.Status !== 'Success' || !Array.isArray(entry.PostOffice) || !entry.PostOffice.length) return null;
+            const po = entry.PostOffice.find(p => /Sub Post Office|Head Post Office/i.test(p.BranchType || '')) || entry.PostOffice[0];
+            const place = [po.Name, po.District, po.State].filter(Boolean).join(', ');
+            return { name: po.Name || '', district: po.District || '', state: po.State || '', place };
+        } catch (e) { return null; }
+    }
+
+    function applyPinCityAndAddress(item) {
+        if (!item) return;
+        $('shopCity').value = item.city || '';
+        syncLogClear('shopPin'); syncLogClear('shopCity');
+        const addrEl = $('shopAddress');
+        const fallbackAddr = item.area && item.area.toLowerCase() !== (item.city || '').toLowerCase()
+            ? (item.area + ', ' + item.city + ', West Bengal')
+            : (item.city + ', West Bengal');
+        if (addrEl) { addrEl.value = fallbackAddr; syncLogClear('shopAddress'); }
+        const pinNow = item.pincode;
+        lookupIndiaPostPin(pinNow).then(info => {
+            if (!info || $('shopPin').value.trim() !== pinNow) return;
+            if (addrEl && (addrEl.value === fallbackAddr || !addrEl.value.trim())) {
+                addrEl.value = info.place; syncLogClear('shopAddress');
+            }
+        });
+    }
+
+    function closeSellerPinDropdown() {
+        const dd = $('shopPinDropdown'), wrap = $('shopPinWrap');
+        if (dd) dd.classList.remove('open');
+        if (wrap) wrap.classList.remove('open');
+    }
+
+    function selectSellerPin(item) {
+        $('shopPin').value = item.pincode;
+        applyPinCityAndAddress(item);
+        closeSellerPinDropdown();
+    }
+
+    function openSellerPinDropdown() {
+        renderSellerPinDropdown($('shopPin').value);
+        const dd = $('shopPinDropdown'), wrap = $('shopPinWrap');
+        if (dd) dd.classList.add('open');
+        if (wrap) wrap.classList.add('open');
+    }
+
+    function toggleSellerPinDropdown() {
+        const dd = $('shopPinDropdown');
+        if (dd && dd.classList.contains('open')) closeSellerPinDropdown();
+        else { openSellerPinDropdown(); }
+    }
+
+    function filterSellerPinDropdown() {
+        const val = $('shopPin').value.trim();
+        if (!val || val.replace(/\D/g, '').length < 6) {
+            if ($('shopCity')) { $('shopCity').value = ''; syncLogClear('shopCity'); }
+            if ($('shopAddress')) { $('shopAddress').value = ''; syncLogClear('shopAddress'); }
+        }
+        if (!val) {
+            closeSellerPinDropdown();
+            return;
+        }
+        renderSellerPinDropdown(val);
+        const dd = $('shopPinDropdown'), wrap = $('shopPinWrap');
+        if (dd) dd.classList.add('open');
+        if (wrap) wrap.classList.add('open');
+    }
+
+    async function fillLiveLocation(targetInputId, btnId) {
+        const inp = $(targetInputId), btn = $(btnId);
+        if (!navigator.geolocation) {
+            return Swal.fire('Unavailable', 'Live location is not supported by this browser. Please type your address manually.', 'info');
+        }
+        const origHtml = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Detecting...'; }
+        navigator.geolocation.getCurrentPosition(async pos => {
+            const lat = pos.coords.latitude.toFixed(6);
+            const lon = pos.coords.longitude.toFixed(6);
+            let addrText = 'Live Location: https://maps.google.com/?q=' + lat + ',' + lon;
+            try {
+                const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + lat + '&lon=' + lon);
+                const d = await r.json();
+                if (d && d.display_name) {
+                    addrText = d.display_name + ' (Map: https://maps.google.com/?q=' + lat + ',' + lon + ')';
+                    const pc = d.address && d.address.postcode ? String(d.address.postcode).replace(/\D/g, '') : '';
+                    if (pc && sellerPinMap.has(pc)) {
+                        const matched = sellerPinMap.get(pc);
+                        $('shopPin').value = matched.pincode;
+                        $('shopCity').value = matched.city;
+                    }
+                }
+            } catch (e) {}
+            if (inp) inp.value = addrText;
+            if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+        }, err => {
+            if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+            Swal.fire('Location Permission Needed', 'Could not get live location (' + (err && err.message ? err.message : 'denied') + '). You can type your address manually.', 'warning');
+        }, { enableHighAccuracy: true, timeout: 10000 });
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.pin-dropdown-wrap')) closeSellerPinDropdown();
+    });
+
+    const isPhone = p => /^(?:\+?91|0)?[6-9]\d{9}$/.test(String(p).replace(/[\s-]/g, ''));
+
+
+    function syncLogClear(id) {
+        const inp = $(id), x = $('clear_' + id);
+        if (inp && x) x.classList.toggle('visible', inp.value.length > 0);
+    }
+    function clearLogField(id) {
+        const inp = $(id);
+        if (!inp) return;
+        inp.value = '';
+        syncLogClear(id);
+        if (id === 'shopPin') {
+            if ($('shopCity')) { $('shopCity').value = ''; syncLogClear('shopCity'); }
+            if ($('shopAddress')) { $('shopAddress').value = ''; syncLogClear('shopAddress'); }
+            closeSellerPinDropdown();
+            return;
+        }
+        inp.focus();
+    }
+
+    let regEmailDup = false, regPhoneDup = false;
+    let _emailCheckTimer = null, _phoneCheckTimer = null;
+    let _lastCheckedEmail = '', _lastCheckedPhone = '';
+
+    function updateRegDupUI() {
+        const emMsg = $('regEmailDupMsg'), phMsg = $('regPhoneDupMsg');
+        if (emMsg) {
+            emMsg.textContent = regEmailDup ? 'This email is already registered. Please sign in instead.' : '';
+            emMsg.classList.toggle('show', regEmailDup);
+        }
+        if (phMsg) {
+            phMsg.textContent = regPhoneDup ? 'This WhatsApp number is already registered.' : '';
+            phMsg.classList.toggle('show', regPhoneDup);
+        }
+        if (currentMode === 'signup' && !isOtpSent) {
+            $('regBtn').disabled = regEmailDup || regPhoneDup;
+        }
+    }
+
+    async function silentAvailabilityCheck(payload) {
+        try {
+            const resp = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'checkAvailability', ...payload }) });
+            return await resp.json();
+        } catch (e) { return null; }
+    }
+
+    function onRegEmailInput() {
+        clearTimeout(_emailCheckTimer);
+        regEmailDup = false;
+        updateRegDupUI();
+        const val = ($('regEmail').value || '').trim().toLowerCase();
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) {
+            _emailCheckTimer = setTimeout(() => checkRegEmailDup(false), 450);
+        }
+    }
+
+    async function checkRegEmailDup(force) {
+        const val = ($('regEmail').value || '').trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) {
+            regEmailDup = false; _lastCheckedEmail = ''; updateRegDupUI(); return;
+        }
+        if (!force && val === _lastCheckedEmail) return;
+        _lastCheckedEmail = val;
+        const r = await silentAvailabilityCheck({ email: val });
+        if (r && r.success && ($('regEmail').value || '').trim().toLowerCase() === val) {
+            regEmailDup = !!r.emailExists;
+            updateRegDupUI();
+        }
+    }
+
+    function onRegPhoneInput() {
+        clearTimeout(_phoneCheckTimer);
+        regPhoneDup = false;
+        updateRegDupUI();
+        const raw = ($('regPhone').value || '').trim();
+        const digits = raw.replace(/\D/g, '');
+        if (isPhone(raw) && digits.length >= 10) {
+            _phoneCheckTimer = setTimeout(() => checkRegPhoneDup(false), 350);
+        }
+    }
+
+    async function checkRegPhoneDup(force) {
+        const raw = ($('regPhone').value || '').trim();
+        if (!isPhone(raw)) {
+            regPhoneDup = false; _lastCheckedPhone = ''; updateRegDupUI(); return;
+        }
+        const digits = raw.replace(/\D/g, '').slice(-10);
+        if (!force && digits === _lastCheckedPhone) return;
+        _lastCheckedPhone = digits;
+        const r = await silentAvailabilityCheck({ phone: raw });
+        if (r && r.success && ($('regPhone').value || '').replace(/\D/g, '').slice(-10) === digits) {
+            regPhoneDup = !!r.phoneExists;
+            updateRegDupUI();
+        }
+    }
+
+    function togglePass(id, icon) {
+        const p = $(id);
+        p.type = p.type === 'password' ? 'text' : 'password';
+        icon.classList.toggle('fa-eye');
+        icon.classList.toggle('fa-eye-slash');
+    }
+
+    function goSignup() {
+        container.classList.remove('sign-in');
+        container.classList.add('sign-up');
+        setMode('signup');
+    }
+    function goLogin() {
+        container.classList.remove('sign-up');
+        container.classList.add('sign-in');
+        setMode('login');
+    }
+
+    function setMode(mode) {
+        currentMode = mode;
+        isOtpSent = false;
+
+        // sign-in card
+        $('loginOtpBox').classList.add('hidden');
+        $('loginOTP').value = '';
+        $('loginResend').classList.add('hidden');
+        $('loginPassBox').classList.toggle('hidden', mode === 'forgot');
+        $('forgotLink').classList.toggle('hidden', mode !== 'login');
+        $('loginTitle').innerText = mode === 'forgot' ? 'Recover password' : 'Sign in';
+        $('loginSwitch').innerHTML = mode === 'forgot'
+            ? 'Remembered? <b onclick="setMode(\'login\')">Sign in</b>'
+            : 'Want to sell on Readora? <b onclick="goSignup()">Become a seller</b>';
+
+        // sign-up card
+        $('signupFields').classList.remove('hidden');
+        $('regOtpBox').classList.add('hidden');
+        $('regOTP').value = '';
+        $('regResend').classList.add('hidden');
+        $('regBack').classList.add('hidden');
+
+        refreshButtons();
+    }
+
+    function refreshButtons() {
+        $('loginBtn').innerText = currentMode === 'forgot' ? (isOtpSent ? 'Verify OTP' : 'Send recovery OTP') : 'Sign in';
+        $('regBtn').innerText = isOtpSent && currentMode === 'signup' ? 'Verify OTP' : 'Send OTP';
+    }
+
+    // After the OTP is sent: show only the OTP box (typed values are kept)
+    function showOtpStep() {
+        isOtpSent = true;
+        if (currentMode === 'signup') {
+            $('signupFields').classList.add('hidden');
+            $('regOtpBox').classList.remove('hidden');
+            $('regResend').classList.remove('hidden');
+            $('regBack').classList.remove('hidden');
+        } else {
+            $('loginPassBox').classList.add('hidden');
+            $('loginOtpBox').classList.remove('hidden');
+            $('loginResend').classList.remove('hidden');
+        }
+        refreshButtons();
+    }
+
+    function backToDetails() {
+        isOtpSent = false;
+        $('signupFields').classList.remove('hidden');
+        $('regOtpBox').classList.add('hidden');
+        $('regResend').classList.add('hidden');
+        $('regBack').classList.add('hidden');
+        refreshButtons();
+    }
+
+    function readFields() {
+        const signup = currentMode === 'signup';
+        return {
+            email: (signup ? $('regEmail') : $('loginEmail')).value.trim().toLowerCase(),
+            pass: (signup ? $('regPass') : $('loginPass')).value,
+            otp: (signup ? $('regOTP') : $('loginOTP')).value.trim(),
+            name: $('regName').value.trim(),
+            phone: $('regPhone').value.trim(),
+            shopName: $('shopName').value.trim(),
+            address: $('shopAddress').value.trim(),
+            city: $('shopCity').value.trim(),
+            pincode: $('shopPin').value.trim()
+        };
+    }
+
+    let otpCooldownTimer = null;
+    let otpCooldownLeft = 0;
+
+    function startOtpCooldown(seconds) {
+        const secs = Math.max(0, Number(seconds) || 0);
+        if (otpCooldownTimer) { clearInterval(otpCooldownTimer); otpCooldownTimer = null; }
+        otpCooldownLeft = secs;
+
+        const updateLabel = () => {
+            ['loginResend', 'regResend'].forEach(id => {
+                const el = $(id);
+                if (!el) return;
+                if (otpCooldownLeft > 0) {
+                    el.innerText = `Resend OTP in ${otpCooldownLeft}s`;
+                    el.style.pointerEvents = 'none';
+                    el.style.opacity = '0.55';
+                } else {
+                    el.innerText = "Didn't get it? Resend OTP";
+                    el.style.pointerEvents = '';
+                    el.style.opacity = '';
+                }
+            });
+        };
+
+        updateLabel();
+        if (otpCooldownLeft > 0) {
+            otpCooldownTimer = setInterval(() => {
+                otpCooldownLeft -= 1;
+                if (otpCooldownLeft <= 0) {
+                    otpCooldownLeft = 0;
+                    clearInterval(otpCooldownTimer);
+                    otpCooldownTimer = null;
+                }
+                updateLabel();
+            }, 1000);
+        }
+    }
+
+    async function sendOtp(f) {
+        if (otpCooldownLeft > 0) {
+            return Swal.fire('Please Wait', `Please wait ${otpCooldownLeft} seconds before requesting another OTP.`, 'warning');
+        }
+        const res = await apiCall({ action: 'checkAndSendOTP', email: f.email, mode: currentMode, phone: f.phone, pincode: f.pincode });
+        if (res.success) {
+            const countText = (res.otpSentCount && res.otpMaxSends)
+                ? `<br><strong>${res.otpSentCount} out of ${res.otpMaxSends}</strong> OTPs used this hour.`
+                : '';
+            Swal.fire({
+                icon: 'success',
+                title: 'OTP Sent',
+                html: 'Check your email<br>(also the spam folder)<br>It is valid for 10 min' + countText
+            });
+            showOtpStep();
+            startOtpCooldown(res.cooldownSec || 60);
+        } else {
+            if (res.retryAfterSec) startOtpCooldown(res.retryAfterSec);
+            Swal.fire(res.limitReached ? 'OTP Limit Reached' : 'Error', res.message || 'Could not send OTP.', res.limitReached ? 'warning' : 'error');
+        }
+    }
+
+    function resendOtp() {
+        if (otpCooldownLeft > 0) return;
+        sendOtp(readFields());
+    }
+
+    async function processAction() {
+        const f = readFields();
+
+        // Validation
+        // Admin signs in with a fixed ID (no "@"); everyone else - and every sign-up / recovery - needs a Gmail address
+        const adminLogin = currentMode === 'login' && f.email !== '' && !f.email.includes('@');
+        if (!adminLogin && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) return Swal.fire('Error', 'Please enter a valid email address', 'error');
+        if (currentMode !== 'forgot' && !isOtpSent && f.pass.length < 6) return Swal.fire('Security', 'Password must be at least 6 characters', 'warning');
+
+        if (currentMode === 'signup' && !isOtpSent) {
+            if (f.name.length < 2) return Swal.fire('Missing details', 'Please enter your full name', 'warning');
+            if (!isPhone(f.phone)) return Swal.fire('Invalid number', 'Enter a valid 10-digit mobile number', 'warning');
+            if (f.shopName.length < 2) return Swal.fire('Missing details', 'Please enter your shop / store name', 'warning');
+            if (f.address.length < 5) return Swal.fire('Missing details', 'Please enter your address', 'warning');
+            const matchedPin = sellerPinMap.get(f.pincode);
+            if (!matchedPin) return Swal.fire('PIN Not Serviceable', 'Please select a valid PIN code from the dropdown. Only these PIN codes can create a seller account.', 'warning');
+            if (!f.city) {{ $('shopCity').value = matchedPin.city; f.city = matchedPin.city; }}
+        }
+
+        if (currentMode === 'login') {
+            const res = await apiCall({ action: 'login', email: f.email, password: f.pass });
+            if (res.success) {
+                if (!res.token && (res.isAdmin || res.role === 'seller')) {
+                    return Swal.fire('Server not updated', 'Login worked, but the server sent no session token. In Apps Script: Deploy > Manage deployments > pencil > New version > Deploy (with the latest Auth.gs and WebApp.gs).', 'error');
+                }
+                // Identity for the next page (convenience only - not tamper-proof)
+                try {
+                    sessionStorage.setItem('readora_user', JSON.stringify({
+                        email: f.email, token: res.token, name: res.user && res.user.name, shopName: res.user && res.user.shopName, role: res.isAdmin ? 'admin' : res.role
+                    }));
+                } catch (e) { /* storage unavailable */ }
+
+                // Routing decided by the server response
+                if (res.isAdmin) window.location.href = "admin.html";
+                else if (res.role === 'seller') window.location.href = "form.html";
+                else window.location.href = "index.html";
+            } else {
+                const msg = (res && res.message) ? res.message : 'Invalid email or password';
+                const safeMsg = msg.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const formattedMsg = safeMsg.replace(/\s*\(([^)]+)\)/, '<br>($1)');
+                Swal.fire({
+                    icon: res && res.locked ? 'warning' : 'error',
+                    title: res && res.locked ? 'Account Temporarily Locked' : 'Login Failed',
+                    html: formattedMsg
+                });
+            }
+        }
+        else if ((currentMode === 'signup' || currentMode === 'forgot') && !isOtpSent) {
+            await sendOtp(f);
+        }
+        else if (isOtpSent) {
+            if (!/^\d{6}$/.test(f.otp)) return Swal.fire('Invalid OTP', 'Enter the 6-digit code sent to your email', 'warning');
+
+            let newPassword = '';
+            if (currentMode === 'forgot') {
+                // Step 1: Verify OTP with server FIRST
+                const otpCheck = await apiCall({ action: 'verifyForgotOTP', email: f.email, otp: f.otp });
+                if (!otpCheck || !otpCheck.success) {
+                    return Swal.fire('Invalid OTP', (otpCheck && otpCheck.message) || 'Invalid or expired OTP.', 'error');
+                }
+                // Step 2: Show short OTP Matched message -> click button to open Set New Password box
+                const proceed = await Swal.fire({
+                    icon: 'success',
+                    title: 'OTP Matched!',
+                    text: 'OTP matched! Now you can set your new password.',
+                    confirmButtonText: 'Set New Password',
+                    showCancelButton: true
+                });
+                if (!proceed.isConfirmed) return;
+
+                // Step 3: Open Set New Password + Confirm Password box
+                const pwPrompt = await Swal.fire({
+                    title: 'Set New Password',
+                    html: `
+                        <p style="margin:0 0 12px;color:#555;font-size:0.95rem;">Choose a new password (min 6 characters)</p>
+                        <input id="swal-new-pw" type="password" class="swal2-input" placeholder="Enter new password" minlength="6" autocomplete="new-password" style="margin:6px auto;width:85%;">
+                        <input id="swal-confirm-pw" type="password" class="swal2-input" placeholder="Confirm new password" minlength="6" autocomplete="new-password" style="margin:6px auto;width:85%;">
+                    `,
+                    focusConfirm: false,
+                    showCancelButton: true,
+                    confirmButtonText: 'Update Password',
+                    preConfirm: () => {
+                        const pw1 = (document.getElementById('swal-new-pw')?.value || '').trim();
+                        const pw2 = (document.getElementById('swal-confirm-pw')?.value || '').trim();
+                        if (pw1.length < 6) {
+                            Swal.showValidationMessage('Password must be at least 6 characters');
+                            return false;
+                        }
+                        if (pw1 !== pw2) {
+                            Swal.showValidationMessage('Passwords do not match');
+                            return false;
+                        }
+                        return pw1;
+                    }
+                });
+                if (!pwPrompt.isConfirmed) return;
+                newPassword = pwPrompt.value;
+            }
+
+            const verifyRes = await apiCall({
+                action: currentMode === 'signup' ? 'register' : 'resetPassword',
+                name: f.name, email: f.email, password: f.pass, newPassword: newPassword, otp: f.otp,
+                phone: f.phone, shopName: f.shopName, address: f.address, city: f.city, pincode: f.pincode
+            });
+
+            if (verifyRes.success) {
+                if (currentMode === 'forgot') {
+                    await Swal.fire('Password Updated', 'Your password has been changed. Please sign in with your new password.', 'success');
+                    if ($('loginPass')) $('loginPass').value = '';
+                    if ($('loginOTP')) $('loginOTP').value = '';
+                    setMode('login');
+                } else {
+                    const createdEmail = f.email;
+                    const createdPass = f.pass;
+                    await Swal.fire('Success', 'Seller account created! Please login.', 'success');
+                    ['regName','regEmail','regPhone','shopName','shopAddress','shopCity','shopPin','regPass'].forEach(id => $(id).value = '');
+                    goLogin();
+                    setTimeout(() => {
+                        if ($('loginEmail')) $('loginEmail').value = createdEmail;
+                        if ($('loginPass')) $('loginPass').value = createdPass;
+                    }, 60);
+                }
+            } else {
+                Swal.fire('Failed', verifyRes.message, 'error');
+            }
+        }
+    }
+
+    async function apiCall(data) {
+        setLoading(true);
+        try {
+            const response = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: JSON.stringify(data)
+            });
+            return await response.json();
+        } catch (e) {
+            Swal.fire('Error', 'Connection Failed', 'error');
+            return { success: false };
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    function setLoading(isLoading) {
+        const btn = currentMode === 'signup' ? $('regBtn') : $('loginBtn');
+        $('loginBtn').disabled = isLoading;
+        $('regBtn').disabled = isLoading;
+        if (isLoading) btn.innerHTML = '<span class="loader"></span> Processing...';
+        else refreshButtons();
+    }
+</script>
+
+<script>
+(function() {
+  function clearLoginInputs() {
+    var em = document.getElementById('loginEmail');
+    var pw = document.getElementById('loginPass');
+    var otp = document.getElementById('loginOTP');
+    if (em) em.value = '';
+    if (pw) pw.value = '';
+    if (otp) otp.value = '';
+  }
+
+  function handleLoginPageState() {
+    var loggedOut = false;
+    try {
+      loggedOut = window.location.search.indexOf('logged_out=1') !== -1;
+    } catch (e) {}
+
+    if (loggedOut) {
+      try {
+        sessionStorage.removeItem('readora_user');
+        sessionStorage.removeItem('seller');
+        sessionStorage.removeItem('readora_seller_profile_v1');
+      } catch (e) {}
+      clearLoginInputs();
+      setTimeout(clearLoginInputs, 120);
+      try {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
+      } catch (e) {}
+      return;
+    }
+
+    // If user accidentally pressed Back without logging out, return them to their active panel
+    try {
+      var raw = sessionStorage.getItem('readora_user');
+      if (raw) {
+        var u = JSON.parse(raw);
+        if (u && u.token) {
+          if (u.role === 'admin' || u.isAdmin) {
+            window.location.replace('admin.html');
+            return;
+          }
+          if (u.role === 'seller') {
+            window.location.replace('form.html');
+            return;
+          }
+        }
+      }
+    } catch (e) {}
+
+    clearLoginInputs();
+    setTimeout(clearLoginInputs, 120);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', handleLoginPageState);
+  } else {
+    handleLoginPageState();
+  }
+  window.addEventListener('pageshow', handleLoginPageState);
+})();
+</script>
+</body>
+</html>

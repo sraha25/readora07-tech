@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/webp" href="logo2.webp">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Readora - Sellers</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="readora-shared-widgets.css?v=1">
+<link rel="stylesheet" href="styles-sellers.css?v=1">
+    <link rel="stylesheet" href="header-layout.css?v=8">
+
+    
+    
+    
+    
+
+
+    <script src="security-utils.js"></script>
+    <meta name="description" content="Compare new and second-hand book prices from verified local booksellers on Readora.">
+    <meta property="og:title" content="Local Bookshops & Sellers — Readora">
+    <meta property="og:description" content="Compare new and second-hand book prices from verified local booksellers on Readora.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="logo2.webp">
+    <link rel="stylesheet" href="readora-theme.css">
+    <script src="readora-store.js?v=8"></script>
+</head>
+<script src="readora-supabase.js?v=8"></script>
+    <script src="readora-catalog-shared.js?v=10"></script>
+<body>
+    <header>
+        <div class="container header-content">
+            <a href="index.html" class="logo" style="font-family: 'Merriweather', serif; font-weight: 700; display:flex; align-items:center; gap:10px; height:60px;">
+    <img src="logo2.webp" alt="Readora Logo" style="width:90px; height:90px; object-fit:contain; border-radius:50%;">
+    <span style="font-size:30px;">READORA</span>
+</a>
+
+            <nav id="main-nav">
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="index.html#search">Search</a></li>
+                    <li><a href="index.html#categories">Categories</a></li>
+                    <li><a href="ebooks.html#ebook-section" class="nav-link">E-Book</a></li>
+                    <li><a href="newarrival.html">New Books</a></li>
+                     <li class="dropdown">
+                        <a href="#" class="active">Explore <i class="fas fa-caret-down"></i></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="publications.html">Publications</a></li>
+                            <li><a href="authors.html">Authors</a></li>
+                            <li><a href="sellers.html">Sellers</a></li>
+                        </ul>
+                    </li>
+                    
+                    <li class="dropdown">
+                        <a href="#" class="nav-link" onclick="event.preventDefault()">Contact <i class="fas fa-caret-down"></i></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="#footer" class="smooth-scroll">Contact Us</a></li>
+                            <li><a href="Review.html">Reviews</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+            <div class="header-right-icons">
+                <a class="cart-icon" id="cart-icon" href="payment.html" aria-label="Open cart" title="Open cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cart-badge" class="cart-badge">0</span>
+                </a>
+                <a class="login-icon" href="log.html" aria-label="Log in" title="Log in"><i class="fas fa-user" aria-hidden="true"></i></a>
+                <button class="menu-toggle" id="menu-toggle">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <section class="authors-section" id="authors">
+            <div class="container">
+                <h1 class="section-title">Behind Every Book Is a Passionate Seller</h1>
+                <div class="authors-grid" id="sellers-grid-container"><div class="no-books"><div class="loader"><div class="inner"><div class="left"></div><div class="middle"></div><div class="right"></div></div><ul><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul></div></div></div>
+            </div>
+        </section>
+        <section id="seller-details-section">
+            <div class="container" id="seller-details-container">
+                <div class="books-grid"><p class="no-books-placeholder">Click on an author above to see their books.</p></div>
+            </div>
+        </section>
+    </main>
+
+    <div id="book-details-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2> Details</h2>
+                <div class="modal-header-actions">
+                    <button class="modal-add-icon" id="modal-add-btn" title="Add to cart">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <button class="modal-share-icon" id="modal-share-btn" title="Share this book">
+                        <i class="fas fa-share"></i>
+                    </button>
+                </div>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="book-details" id="book-details-content"></div>
+            </div>
+            
+        </div>
+    </div>
+    
+    <div id="order-confirm-modal" class="order-confirm-modal">
+        <div class="order-confirm-content">
+            <div class="order-confirm-header">
+                <h2>Order Confirmation</h2>
+                <span class="close-confirm-modal">&times;</span>
+            </div>
+            <div class="order-confirm-body">
+                <p>Review your order, copy the message, and paste it into the chat to confirm.</p>
+                <div class="order-message" id="order-message-text"></div>
+                <div class="order-actions">
+                    <button id="copy-and-redirect-btn" class="btn-copy-messenger">
+                        </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="custom-alert-modal" class="custom-alert">
+        <div class="custom-alert-content">
+            <p id="custom-alert-message"></p>
+            <button type="button" class="custom-alert-ok-btn" style="margin-top:16px;padding:9px 28px;border:none;border-radius:10px;background:linear-gradient(135deg,#10b981,#0d9488);color:#fff;font-size:.92rem;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(16,185,129,.28);" onclick="document.getElementById('custom-alert-modal').style.display='none'">OK</button>
+        </div>
+    </div>
+
+    <footer id="footer" class="section-target">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-about">
+                    <div class="footer-logo">
+                       <a href="index.html" class="logo" style="font-family: 'Merriweather', serif; font-weight: 700; display:flex; align-items:center; gap:10px; height:60px;">
+    <img src="logo2.webp" alt="Readora Logo" style="width:90px; height:90px; object-fit:contain; border-radius:50%;">
+    <span style="font-size:30px;">READORA</span>
+</a>
+
+                    </div>
+                    <p>Your one-stop destination for all books. We offer a wide selection of books across all genres at competitive prices.</p>
+                    <div class="social-links">
+                        <a href="https://www.facebook.com/share/17JzLNsUGm/" class="social-link facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://www.instagram.com/readorabookshop?igsh=MWxvZDk4cmswMGk1MA==" class="social-link instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="tel:+919330233178" class="social-link call"><i class="fas fa-phone"></i></a>
+                        <a href="mailto:readora07@gmail.com" class="social-link email"><i class="fas fa-envelope"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-comments">
+                    <h3 class="footer-heading">Share Your Comments</h3>
+                    <!-- UPDATED FORM -->
+                    <form class="comment-form">
+                        <input type="text" name="name" placeholder="Your Name" required>
+                        <input type="email" name="email" placeholder="Email Address" required>
+                        <div class="star-rating">
+                            <i class="fas fa-star" data-value="1"></i><i class="fas fa-star" data-value="2"></i><i class="fas fa-star" data-value="3"></i><i class="fas fa-star" data-value="4"></i><i class="fas fa-star" data-value="5"></i>
+                        </div>
+                        <input type="hidden" name="rating" id="rating-input" value="0">
+                        <textarea name="message" placeholder="Your Comment (max 20 words)" required maxlength="400"></textarea>
+                        <div class="comment-word-count" aria-live="polite">0/20 words</div>
+                        <button type="submit">Send Comment</button>
+                    </form>
+                    <!-- END UPDATED FORM -->
+                </div>
+                
+                <div class="contact-info">
+                    <h3 class="footer-heading">Contact Us</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> Sajirhat,Madhyamgram,Kolkata-700130</p>
+                    <p><i class="fas fa-phone"></i> +91 9330233178</p>
+                    <p><i class="fas fa-envelope"></i>readora07@gmail.com</p>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2020 Readora. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="sellers-app.js?v=1"></script>
+    <script src="readora-catalog-ui.js?v=1"></script>
+
+    <!-- Share Modal -->
+    <div id="share-modal" class="share-modal">
+        <div class="share-modal-content">
+            <div class="share-modal-header">
+                <h3>Share Book</h3>
+                <button class="close-share-modal">&times;</button>
+            </div>
+            <div class="share-link-box">
+                <input type="text" class="share-link-input" id="share-link-input" readonly>
+                <button class="btn-copy-link" id="btn-copy-link">Copy</button>
+            </div>
+            <div class="share-buttons">
+                <button class="share-btn-social share-btn-whatsapp" id="share-whatsapp">
+                    <i class="fab fa-whatsapp"></i>
+                </button>
+                <button class="share-btn-social share-btn-instagram" id="share-instagram">
+                    <i class="fab fa-instagram"></i>
+                </button>
+                <button class="share-btn-social share-btn-facebook" id="share-facebook">
+                    <i class="fab fa-facebook-f"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    
+    <script src="readora-storage.js"></script>
+    <script src="config.js?v=12"></script>
+    <script src="books-loader.js?v=11"></script>
+    <script src="global-ui.js?v=27"></script>
+    <script src="chatbot-widget.js?v=16" defer></script>
+
+    <script src="swipe-handler.js?v=27"></script>
+    </body>
+</html>

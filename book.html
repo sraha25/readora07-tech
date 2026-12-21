@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/webp" href="logo2.webp">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="View book details, price, seller information, and order online at Readora Bookshop.">
+<meta property="og:title" content="Book Details — Readora">
+<meta property="og:description" content="Buy new and second-hand Bengali & English books on Readora. Free delivery on ₹599+.">
+<meta property="og:type" content="book">
+<meta property="og:image" content="logo2.webp">
+<title>Book Details — Readora</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="readora-theme.css">
+<script src="config.js?v=12"></script>
+<script src="security-utils.js"></script>
+<script src="readora-store.js"></script>
+<script src="readora-supabase.js?v=6"></script>
+<style>
+  body { margin:0; font-family:'Poppins',sans-serif; background:#f8fafc; color:#1e293b; }
+  header { background:#1e293b; color:#fff; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; }
+  header a { color:#fff; text-decoration:none; font-weight:600; display:flex; align-items:center; gap:10px; }
+  header img { width:44px; height:44px; border-radius:50%; object-fit:contain; }
+  main { max-width:960px; margin:32px auto; padding:0 16px; }
+  .book-card-wrap { background:#fff; border-radius:14px; box-shadow:0 8px 30px rgba(0,0,0,0.07); padding:28px; display:grid; grid-template-columns:300px 1fr; gap:32px; align-items:start; }
+  .book-cover { width:100%; border-radius:10px; object-fit:cover; background:#f1f5f9; aspect-ratio:3/4; }
+  h1 { font-family:'Merriweather',serif; font-size:1.85rem; margin:0 0 8px; color:#0f172a; }
+  .meta-line { color:#475569; margin:4px 0; font-size:0.95rem; }
+  .price-row { display:flex; align-items:baseline; gap:12px; margin:16px 0; }
+  .price-now { font-size:1.8rem; font-weight:700; color:#15803d; }
+  .price-old { font-size:1.05rem; color:#94a3b8; text-decoration:line-through; }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:0.8rem; font-weight:600; background:#e0f2fe; color:#0369a1; margin-right:6px; }
+  .desc { margin:16px 0 24px; line-height:1.7; color:#334155; }
+  .actions { display:flex; flex-wrap:wrap; gap:12px; }
+  .btn { padding:12px 20px; border:none; border-radius:8px; font-weight:600; cursor:pointer; font-size:0.95rem; display:inline-flex; align-items:center; gap:8px; text-decoration:none; }
+  .btn-primary { background:#2563eb; color:#fff; }
+  .btn-wa { background:#25d366; color:#fff; }
+  .btn-outline { background:#f1f5f9; color:#1e293b; }
+  .status-box { text-align:center; padding:60px 20px; color:#64748b; }
+  @media (max-width:740px) { .book-card-wrap { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html"><img src="logo2.webp" alt="Readora Logo"><span>READORA</span></a>
+  <div style="display:flex;gap:16px;align-items:center;">
+    <a href="index.html"><i class="fas fa-store"></i> Store</a>
+    <a href="payment.html"><i class="fas fa-shopping-cart"></i> Cart</a>
+  </div>
+</header>
+<main>
+  <div id="book-container" class="status-box">Loading book details...</div>
+</main>
+<script>
+(async function () {
+  const box = document.getElementById('book-container');
+  const _sp = new URLSearchParams(window.location.search);
+  const _bRef = _sp.get('b');
+  const id = _bRef ? (window.ReadoraBookRef ? ReadoraBookRef.decode(_bRef) : _bRef) : (_sp.get('id') || '');
+  if (!id) {
+    box.innerHTML = '<p>No book ID specified. <a href="index.html">Browse all books</a></p>';
+    return;
+  }
+  try {
+    const book = await fetchBookByIdFast(id);
+    if (!book) {
+      box.innerHTML = '<p>Book not found. <a href="index.html">Return to Readora</a></p>';
+      return;
+    }
+    const esc = ReadoraStore.escapeHTML;
+    const title = book['Book Title'] || book.title || 'Untitled Book';
+    const author = book['Author'] || book.author || 'Unknown Author';
+    const pub = book['Publishers'] || book.publication || 'N/A';
+    const cond = book['Condition'] || book.condition || 'New';
+    const lang = book['Language'] || book.language || '';
+    const shop = book['Shop Name'] || book.shopName || 'Readora Partner';
+    const price = Number(book.price || book['New Price'] || book['Old Price'] || 0);
+    const mrp = Number(book.originalPrice || book['Old Price'] || 0);
+    const img = book['Image'] || book.frontImg || 'bookimg.jpeg';
+    const desc = book['Description'] || book.description || 'Available now at Readora Bookshop.';
+
+    document.title = title + ' by ' + author + ' — Readora';
+    const ld = {
+      "@context": "https://schema.org",
+      "@type": "Book",
+      "name": title,
+      "author": { "@type": "Person", "name": author },
+      "publisher": pub,
+      "isbn": book['ISBN'] || undefined,
+      "image": img,
+      "offers": { "@type": "Offer", "priceCurrency": "INR", "price": price, "availability": "https://schema.org/InStock" }
+    };
+    const s = document.createElement('script');
+    s.type = 'application/ld+json';
+    s.textContent = JSON.stringify(ld);
+    document.head.appendChild(s);
+
+    box.className = 'book-card-wrap';
+    box.innerHTML = `
+      <img class="book-cover" src="${esc(img)}" alt="${esc(title)}" onerror="this.onerror=null;this.src='bookimg.jpeg';">
+      <div>
+        <div style="margin-bottom:10px;">
+          <span class="badge">${esc(cond)}</span>
+          ${lang ? `<span class="badge" style="background:#fef3c7;color:#92400e;">${esc(lang)}</span>` : ''}
+        </div>
+        <h1>${esc(title)}</h1>
+        <p class="meta-line"><strong>Author:</strong> ${esc(author)}</p>
+        <p class="meta-line"><strong>Publisher:</strong> ${esc(pub)}</p>
+        <p class="meta-line"><strong>Seller:</strong> ${esc(shop)}</p>
+        <div class="price-row">
+          <span class="price-now">${ReadoraStore.formatINR(price)}</span>
+          ${mrp > price ? `<span class="price-old">${ReadoraStore.formatINR(mrp)}</span>` : ''}
+        </div>
+        <p class="desc">${esc(desc)}</p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="add-to-cart-btn"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          <a class="btn btn-wa" href="https://wa.me/919330233178?text=${encodeURIComponent('Hi Readora, I want to buy: ' + title + ' by ' + author + ' (₹' + price + ') ' + window.location.href)}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Order on WhatsApp</a>
+          <button type="button" class="btn btn-outline" id="share-btn"><i class="fas fa-share-alt"></i> Copy Link</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('add-to-cart-btn').addEventListener('click', () => {
+      const cartKey = (window.ReadoraConfig && ReadoraConfig.storage && ReadoraConfig.storage.cart) || 'readoraCart';
+      let cart = [];
+      try { cart = JSON.parse(localStorage.getItem(cartKey) || '[]'); } catch (_) {}
+      const existing = cart.find(i => String(i.id) === String(id));
+      if (existing) existing.quantity = (existing.quantity || 1) + 1;
+      else cart.push({ id: String(id), quantity: 1, title, author, publication: pub, price, frontImg: img, condition: cond, shopName: shop });
+      localStorage.setItem(cartKey, JSON.stringify(cart));
+      window.location.href = 'payment.html';
+    });
+
+    document.getElementById('share-btn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        document.getElementById('share-btn').innerHTML = '<i class="fas fa-check"></i> Link Copied!';
+      } catch (_) {}
+    });
+  } catch (err) {
+    box.innerHTML = '<p>Could not load book details. <a href="index.html">Back to store</a></p>';
+  }
+})();
+</script>
+</body>
+</html>

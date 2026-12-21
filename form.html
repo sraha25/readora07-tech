@@ -1,0 +1,3023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/webp" href="logo2.webp">
+<meta charset="UTF-8">
+<meta name="description" content="Readora Seller Portal — Add, edit, and manage your book listings on Readora.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Readora - Book Management (Add / Edit / Delete)</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--primary:#4a6fa5;--accent:#4fc3a1;--danger:#e74c3c;--darker:#1e2224;--light-bg:#f8f9fa;--white:#fff;--shadow:0 10px 30px rgba(0,0,0,.08)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Montserrat',sans-serif}
+body{background:var(--light-bg);color:var(--darker);padding:40px 20px}
+.form-container{max-width:800px;margin:0 auto;background:var(--white);padding:40px;border-radius:20px;box-shadow:var(--shadow);border-top:5px solid var(--accent)}
+.form-header{text-align:center;margin-bottom:25px}
+.form-header h1{font-family:'Merriweather',serif;font-size:2rem;margin-bottom:10px}
+#app:not(.hidden){display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+#response-message,#listSection,#oosSection,#profileSection,#bookForm{grid-column:2}
+.mode-selector{grid-column:1;grid-row:1 / span 10;position:sticky;top:112px;max-height:calc(100vh - 128px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:stretch;gap:9px;margin-bottom:0;padding:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px}
+.mode-selector .mode-btn{width:100%;text-align:left;border-radius:10px;padding:10px 14px;white-space:nowrap}
+.seller-mobile-bar{display:none}
+.seller-active-pill{font-size:.86rem;font-weight:700;color:#12385b;background:#eef6ff;border:1px solid #cfe2ff;padding:6px 12px;border-radius:999px}
+.seller-menu-toggle{display:none;width:40px;height:40px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;font-size:1.1rem;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.08);flex-shrink:0}
+.seller-menu-toggle.active{background:var(--primary,#166088);color:#fff;border-color:var(--primary,#166088)}
+.seller-drawer-head,.seller-drawer-backdrop{display:none}
+.seller-drawer-logout{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;width:100%;padding:10px 14px;border-radius:10px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;font-weight:700;font-size:.9rem;cursor:pointer}
+.label-sub{display:block;font-size:.76rem;font-weight:500;color:#64748b;margin-top:2px;margin-left:22px;line-height:1.2}
+.form-header{position:sticky;top:0;z-index:920;background:linear-gradient(135deg,#f8fbff 0%,#eef6f3 100%);border:1px solid #dce8f2;border-radius:14px;padding:18px 20px;margin-bottom:14px;text-align:left;box-shadow:0 4px 14px rgba(15,23,42,.08)}
+.seller-search-bar{position:sticky;top:var(--seller-search-top,96px);z-index:905;background:#fff;padding:6px 0 10px;margin-bottom:10px;border-bottom:1px solid #f1f5f9}
+.form-header h1{font-family:'Merriweather',serif;font-size:1.75rem;margin-bottom:6px;color:#12385b}
+.form-header p{color:#475569;font-size:.92rem;margin:0}
+.mode-btn{padding:8px 20px;border:2px solid var(--primary);background:transparent;color:var(--primary);font-weight:600;border-radius:20px;cursor:pointer;transition:all .3s}
+.mode-btn.active,.mode-btn:hover{background:var(--primary);color:#fff}
+.seller-search-wrap{position:relative;flex:1;display:flex;align-items:center}
+.seller-search-wrap input{width:100%;padding-right:36px}
+.seller-search-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:#6c7a89;font-size:19px;line-height:1;width:28px;height:28px;border-radius:50%;cursor:pointer;display:none;align-items:center;justify-content:center;padding:0}
+.seller-search-clear:hover{background:#edf2f7;color:#1f2d3d}
+.seller-search-clear.visible{display:inline-flex}
+.pf-pin-wrap{position:relative}
+.pf-clear-box{position:relative;display:flex;align-items:center}
+.pf-clear-box input{width:100%;padding-right:34px}
+.pf-clear-x{position:absolute;right:10px;border:none;background:transparent;color:#888;font-size:17px;cursor:pointer;display:none;padding:0 4px}
+.pf-clear-x.visible{display:inline-flex}
+.pf-clear-x:hover{color:#c0392b}
+.pf-pin-input-box .pf-clear-x{right:32px}
+.pf-pin-input-box input{padding-right:58px}
+.pf-pin-input-box{position:relative;display:flex;align-items:center}
+.pf-pin-input-box input{width:100%;padding-right:36px}
+.pf-pin-arrow{position:absolute;right:12px;color:#666;cursor:pointer;font-size:.9rem;transition:transform .2s}
+.pf-pin-wrap.open .pf-pin-arrow{transform:rotate(180deg);color:var(--accent)}
+.pf-live-loc-btn{margin-top:6px;align-self:flex-start;border:1px solid #cce7dc;background:#eef9f4;color:#1f6b50;font-size:.8rem;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.pf-live-loc-btn:hover{background:#dcf3e9}
+.pf-live-loc-btn:disabled{opacity:.65;cursor:wait}
+
+.pf-pin-dd{position:absolute;top:calc(100% + 2px);left:0;right:0;background:#fff;border:1px solid #d5e5de;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.14);max-height:200px;overflow-y:auto;z-index:50;display:none}
+.pf-pin-dd.open{display:block}
+.pf-pin-item{padding:8px 12px;font-size:.88rem;cursor:pointer;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #f1f5f3}
+.pf-pin-item:hover{background:#edf8f3}
+.pf-pin-note{font-size:.78rem;color:#2b6e55;margin-top:4px;font-weight:500}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px}
+.form-group{display:flex;flex-direction:column;margin-bottom:15px;position:relative;min-width:0}
+.edit-locked{background:#f1f2f6 !important;color:#64748b !important;cursor:not-allowed !important}
+.edit-locked-select{pointer-events:none;background:#f1f2f6 !important;color:#64748b !important;cursor:not-allowed !important}
+.edit-lock-banner{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:9px 12px;border-radius:8px;font-size:.82rem;font-weight:600;margin-bottom:4px}
+.full-width{grid-column:1/-1}
+.hidden{display:none!important}
+label{font-weight:600;font-size:.9rem;margin-bottom:8px;color:#2c3e50}
+label i{color:var(--primary);margin-right:5px}
+input,select,textarea{padding:12px 15px;border:1px solid #dcdde1;border-radius:8px;font-size:.95rem;background:#fdfdfd;transition:all .3s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,195,161,.15);background:#fff}
+textarea{resize:vertical;min-height:100px}
+input:read-only{background:#f1f2f6;cursor:not-allowed}
+input:disabled{background:#f1f2f6;cursor:not-allowed}
+.dropdown-wrap{position:relative;display:flex;align-items:center}
+.dropdown-wrap input{width:100%;padding-right:36px}
+.dropdown-wrap input:read-only{background:#fdfdfd;cursor:pointer}
+.dropdown-caret{position:absolute;right:14px;pointer-events:none;color:#718093;font-size:.82rem}
+.dropdown-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #dcdde1;border-radius:0 0 8px 8px;max-height:180px;overflow-y:auto;z-index:10;display:none;box-shadow:0 4px 10px rgba(0,0,0,.1)}
+.dropdown-item{padding:10px 15px;cursor:pointer;font-size:.9rem}
+.dropdown-item:hover{background:#f1f2f6;color:var(--primary)}
+.suggest-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cce3dc;border-radius:0 0 10px 10px;max-height:210px;overflow-y:auto;z-index:40;display:none;box-shadow:0 8px 20px rgba(15,23,42,.12)}
+.suggest-list.open{display:block}
+.suggest-item{padding:9px 14px;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #f1f5f9}
+.suggest-item:last-child{border-bottom:none}
+.suggest-item:hover,.suggest-item.active{background:#edf8f4;color:#0f5132}
+.suggest-item mark{background:#d1fae5;color:#065f46;border-radius:3px;padding:0 2px;font-weight:600}
+.suggest-tag{font-size:.7rem;color:#64748b;background:#f1f5f9;padding:2px 6px;border-radius:999px;flex-shrink:0}
+.custom-pub-wrap{margin-top:10px;animation:fadeSlideIn .2s ease}
+@keyframes fadeSlideIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.btn-submit{grid-column:1/-1;background:linear-gradient(135deg,var(--primary),#3a5985);color:#fff;padding:14px;border:none;border-radius:8px;font-size:1.1rem;font-weight:600;cursor:pointer;margin-top:10px;box-shadow:0 4px 15px rgba(74,111,165,.3)}
+.btn-sm{padding:8px 14px;border:none;border-radius:8px;font-weight:600;font-size:.85rem;cursor:pointer;background:var(--primary);color:#fff}
+.btn-sm.alt{background:var(--accent)}.btn-sm.red{background:var(--danger)}.btn-sm.gray{background:#8395a7}
+#response-message{display:none;padding:15px;border-radius:8px;text-align:center;margin-bottom:20px;font-weight:600;white-space:pre-line}
+.success-bg{background:#d4edda;color:#155724}.error-bg{background:#f8d7da;color:#721c24}
+.word-count{font-size:.75rem;color:#718093;text-align:right;margin-top:4px}
+.hint{font-size:.78rem;color:var(--danger);margin-top:4px;min-height:0}
+.seller-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f1f6ff;padding:10px 16px;border-radius:10px;margin-bottom:20px;font-size:.9rem}
+.or-divider{text-align:center;color:#718093;font-size:.85rem;margin:10px 0;display:flex;align-items:center;gap:10px}
+.or-divider:before,.or-divider:after{content:"";flex:1;height:1px;background:#dcdde1}
+.img-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.img-actions .btn-sm{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:12px 18px;border:1px solid rgba(18,54,92,.16);border-radius:10px;font-size:.92rem;box-shadow:0 4px 12px rgba(26,58,92,.2)}
+.img-actions .btn-sm:not(.alt):not(.red){background:#315f96;color:#fff}
+.img-actions .btn-sm.alt{background:#167b69;color:#fff}
+.img-actions .btn-sm:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 6px 16px rgba(26,58,92,.25)}
+.img-actions .btn-sm:focus-visible{outline:3px solid rgba(79,195,161,.55);outline-offset:3px}
+#imgPreview{max-width:120px;max-height:120px;border-radius:8px;border:1px solid #dcdde1}
+.book-row{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #eee;border-radius:10px;margin-bottom:10px}
+.book-row img{width:44px;height:56px;object-fit:cover;border-radius:4px;background:#eee}
+.book-row .info{flex:1;min-width:0}
+.book-row .info b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.book-row .info small{color:#718093}
+button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+button:active:not(:disabled){transform:scale(.96);filter:brightness(.94)}
+button:focus-visible{outline:3px solid rgba(79,195,161,.45);outline-offset:2px}
+button:disabled{cursor:wait;opacity:.78}
+.btn-submit.is-loading,.btn-sm.is-loading{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.button-spinner{width:17px;height:17px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:button-spin .7s linear infinite;flex:none}
+@keyframes button-spin{to{transform:rotate(360deg)}}
+.custom-confirm-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,18,21,.62);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
+.custom-confirm-overlay.open{opacity:1;visibility:visible}
+.custom-confirm-dialog{width:min(100%,440px);padding:26px 26px 22px;background:#211b20;color:#f7f1f5;border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 18px 55px rgba(0,0,0,.38);transform:translateY(10px) scale(.98);transition:transform .2s ease}
+.custom-confirm-overlay.open .custom-confirm-dialog{transform:translateY(0) scale(1)}
+.custom-confirm-title{font-size:18px;font-weight:600;margin-bottom:12px}
+.custom-confirm-message{font-size:14px;line-height:1.55;color:#e0d9df;overflow-wrap:anywhere}
+.custom-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+.custom-confirm-actions button{min-width:88px;padding:10px 18px;border:0;border-radius:24px;font:600 14px 'Montserrat',sans-serif;cursor:pointer}
+.custom-confirm-cancel{background:#69315f;color:#fff}
+.custom-confirm-ok{background:#ed9cdf;color:#281d28}
+.camera-modal{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.82)}
+.camera-box{width:min(100%,460px);background:#1e2224;color:#fff;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.camera-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#15181a;font-weight:600;font-size:.95rem}
+.camera-video-wrap{position:relative;background:#000;aspect-ratio:3/4;max-height:62vh;display:flex;align-items:center;justify-content:center}
+#liveCamVideo{width:100%;height:100%;object-fit:cover;display:block}
+.camera-controls{display:flex;justify-content:center;align-items:center;gap:12px;padding:16px;background:#15181a}
+.cam-shutter{width:58px;height:58px;border-radius:50%;border:4px solid #fff;background:var(--accent);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+@media(prefers-reduced-motion:reduce){button{transition:none}.button-spinner{animation-duration:1.4s}}
+
+  .clearable-wrap { position: relative; }
+  .clearable-wrap input { padding-right: 36px !important; }
+  .clearable-wrap.has-caret input { padding-right: 60px !important; }
+  #response-message { white-space: pre-line; }
+  .input-clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 26px;
+    height: 26px;
+    border: none;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 15px;
+    line-height: 1;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    z-index: 10;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background .15s, color .15s;
+  }
+  .isbn-cam-error {
+    padding: 22px 18px;
+    text-align: center;
+    color: #fecaca;
+    background: #2b1416;
+    font-size: .92rem;
+    line-height: 1.55;
+    white-space: pre-line;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .price-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 0.78fr 1fr;
+    gap: 12px;
+    align-items: end;
+  }
+  @media (max-width: 600px) {
+    .price-grid-3 {
+      grid-template-columns: 1fr 1fr;
+    }
+    .price-grid-3 .price-col-selling {
+      grid-column: 1 / -1;
+    }
+  }
+  .price-field-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .price-field-box label {
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .price-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .price-input-wrap input {
+    width: 100%;
+    box-sizing: border-box;
+    padding-right: 34px !important;
+  }
+  .price-unit-right {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-weight: 700;
+    font-size: .95rem;
+    color: #64748b;
+    pointer-events: none;
+    user-select: none;
+  }
+  .price-field-box input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .price-status-note {
+    margin-top: 7px;
+    font-size: .84rem;
+    font-weight: 600;
+    padding: 7px 11px;
+    border-radius: 8px;
+    display: none;
+  }
+  .price-status-note.ok {
+    display: block;
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+  }
+  .price-status-note.warn {
+    display: block;
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+  }
+  .img-compress-info {
+    font-size: .78rem;
+    font-weight: 600;
+    color: #0f766e;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+  .book-row.editing-active {
+    border-color: var(--accent) !important;
+    background: #eff6ff !important;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    margin-bottom: 0 !important;
+    border-bottom: none !important;
+  }
+  #bookForm.inline-edit-form {
+    margin: 0 0 14px 0;
+    padding: 18px;
+    border: 1.5px solid var(--accent);
+    border-top: 1px dashed #93c5fd;
+    border-radius: 0 0 12px 12px;
+    background: #f8fafc;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.08);
+  }
+  .stock-pill {
+    display: inline-block;
+    font-size: .72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .stock-pill.in-stock { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+  .stock-pill.low-stock { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+  .stock-pill.out-of-stock { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+  .oos-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #dc2626;
+    color: #fff;
+    font-size: .74rem;
+    font-weight: 800;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+  .oos-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid #fecaca;
+    background: #fff5f5;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .oos-row.low-stock-row {
+    border-color: #fde68a;
+    background: #fffbeb;
+  }
+  .oos-row img {
+    width: 44px;
+    height: 58px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: #e2e8f0;
+    flex-shrink: 0;
+  }
+  .oos-row .oos-info {
+    flex: 1;
+    min-width: 160px;
+  }
+  .oos-row .oos-info b { display: block; font-size: .92rem; color: #0f172a; }
+  .oos-row .oos-info small { color: #64748b; font-size: .8rem; }
+  .oos-refill-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .oos-refill-box input {
+    width: 72px;
+    padding: 7px 9px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .oos-subhead {
+    font-size: .9rem;
+    font-weight: 700;
+    margin: 16px 0 8px;
+    color: #92400e;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .isbn-cam-error i {
+    display: block;
+    font-size: 1.7rem;
+    color: #f87171;
+    margin-bottom: 10px;
+  }
+  .input-clear-btn:hover { background: #cbd5e1; color: #0f172a; }
+  .input-clear-btn.visible { display: inline-flex; }
+  .clearable-wrap.has-caret .input-clear-btn { right: 34px; }
+
+  .dup-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    color: #92400e;
+    padding: 9px 13px;
+    border-radius: 9px;
+    font-size: .85rem;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+  .dup-banner button {
+    background: #d97706;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 11px;
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .dup-banner button:hover { background: #b45309; }
+  .keep-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .86rem;
+    font-weight: 600;
+    color: #334155;
+    margin-top: 2px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .keep-toggle-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #2563eb;
+    cursor: pointer;
+    margin: 0;
+  }
+  .isbn-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .isbn-row .clearable-wrap { flex: 1; }
+  .isbn-scan-btn {
+    height: 44px;
+    padding: 0 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: .95rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background .15s, border-color .15s;
+  }
+  .isbn-scan-btn:hover { background: #e2e8f0; border-color: #94a3b8; }
+  .scan-guide-line {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: 50%;
+    height: 2px;
+    background: #ef4444;
+    box-shadow: 0 0 8px rgba(239,68,68,.85);
+    pointer-events: none;
+    z-index: 3;
+  }
+  .scan-status {
+    text-align: center;
+    font-size: .84rem;
+    color: #cbd5e1;
+    padding: 8px 12px 2px;
+  }
+
+  #isbnScannerModal .camera-video-wrap {
+    width: 100%;
+    background: #000;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #isbnQrFallback {
+    width: 100% !important;
+    min-height: 240px;
+    border: none !important;
+  }
+  #isbnQrFallback > div,
+  #isbnQrFallback video {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    display: block !important;
+    object-fit: cover !important;
+  }
+  #isbnQrFallback #qr-shaded-region {
+    width: 100% !important;
+    height: 100% !important;
+    left: 0 !important;
+    top: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+@media (max-width: 768px) {
+  #app:not(.hidden) { display: block !important; }
+  .form-header { position: sticky !important; top: 0 !important; z-index: 920 !important; padding: 12px 14px !important; text-align: left !important; margin-bottom: 6px !important; }
+  .form-header h1 { font-size: 1.12rem !important; line-height: 1.28 !important; white-space: nowrap; }
+  .form-header p { font-size: .82rem !important; line-height: 1.4 !important; margin-top: 4px !important; }
+  .seller-mobile-bar { position: sticky !important; top: var(--seller-header-h, 76px) !important; z-index: 910 !important; background: #fff !important; display: flex !important; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0 !important; margin-bottom: 6px !important; }
+  .seller-search-bar { top: var(--seller-search-top, 128px) !important; }
+  .seller-menu-toggle { display: inline-flex !important; }
+  .refresh-label { display: none !important; }
+  .seller-drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 9998; }
+  .seller-drawer-backdrop.open { display: block; }
+  .mode-selector {
+    position: fixed !important; top: 0; right: 0; bottom: 0;
+    width: min(82vw, 300px); height: 100dvh; max-width: 100vw;
+    display: flex !important; flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important;
+    gap: 10px !important; background: #ffffff; padding: 18px 16px 22px !important; margin: 0 !important;
+    box-shadow: -8px 0 30px rgba(15, 23, 42, 0.22); z-index: 9999; overflow-y: auto;
+    transform: translateX(100%); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mode-selector.mobile-open { transform: translateX(0); }
+  .seller-drawer-head { display: flex !important; align-items: center; justify-content: space-between; padding-bottom: 10px; margin-bottom: 4px; border-bottom: 1px solid #e2e8f0; }
+  .seller-drawer-head span { font-weight: 700; font-size: 1rem; color: #12385b; }
+  .seller-drawer-close { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; color: #334155; font-size: 1.2rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .mode-selector .mode-btn { width: 100%; text-align: left; border-radius: 10px !important; padding: 11px 14px !important; font-size: .92rem !important; }
+  .seller-drawer-logout {
+    display: flex !important; align-items: center; justify-content: center; gap: 8px;
+    margin-top: auto; width: 100%; padding: 11px 14px; border-radius: 10px;
+    border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; font-weight: 700; font-size: .92rem; cursor: pointer;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  .wrap, .container, .card { width: 100% !important; max-width: 100% !important; padding: 14px 12px !important; border-radius: 12px !important; overflow-x: hidden !important; }
+  .topbar, .header-bar { flex-wrap: wrap; gap: 10px !important; }
+  .tabs, .nav-tabs { display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch; gap: 6px; flex-wrap: nowrap !important; max-width: 100%; }
+  .tab-btn { white-space: nowrap; flex-shrink: 0; font-size: .84rem !important; padding: 8px 12px !important; }
+  .book-row { display: grid !important; grid-template-columns: 48px 1fr !important; align-items: center !important; gap: 10px 12px !important; padding: 12px !important; width: 100% !important; max-width: 100% !important; overflow: hidden !important; }
+  .book-row img { grid-column: 1; grid-row: 1; width: 48px !important; height: 60px !important; }
+  .book-row-right { grid-column: 2; grid-row: 1; display: flex !important; flex-direction: column !important; align-items: flex-end !important; justify-content: center !important; gap: 5px !important; }
+  .book-row .info { grid-column: 1 / -1; grid-row: 2; width: 100% !important; max-width: 100% !important; min-width: 0 !important; overflow: hidden !important; }
+  .book-row .info b { white-space: normal !important; word-break: break-word !important; overflow-wrap: anywhere !important; line-height: 1.38 !important; margin-bottom: 5px !important; font-size: .96rem !important; }
+  .book-row .info small { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 6px !important; word-break: break-word !important; overflow-wrap: anywhere !important; line-height: 1.4 !important; }
+  .book-row-actions, .row-actions { width: 100% !important; display: flex !important; flex-wrap: wrap !important; gap: 8px !important; }
+  .book-row-actions button, .row-actions button { flex: 1 1 auto !important; min-height: 38px; font-size: .84rem !important; }
+  #bookForm.inline-edit-form { width: 100% !important; max-width: 100% !important; padding: 14px 12px !important; overflow: hidden !important; box-sizing: border-box !important; }
+  #bookForm.inline-edit-form .form-grid, #bookForm .form-grid, .form-grid { width: 100% !important; max-width: 100% !important; min-width: 0 !important; grid-template-columns: 1fr !important; gap: 12px !important; }
+  #bookForm.inline-edit-form .form-group, #bookForm .form-group, .form-group, #bookForm .clearable-wrap, #bookForm .dropdown-wrap, #bookForm .isbn-row, #bookForm .price-grid-3 { width: 100% !important; max-width: 100% !important; min-width: 0 !important; }
+  #bookForm input, #bookForm select, #bookForm textarea, input, select, textarea { width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; font-size: 15px !important; }
+  .oos-header, .section-head { padding-top: 6px !important; line-height: 1.35 !important; word-break: break-word !important; }
+  .btn, button[type="submit"] { min-height: 42px; font-size: .92rem !important; }
+}
+
+
+.stock-pill.out-of-stock {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border: 1px solid #dc2626 !important;
+  font-weight: 700 !important;
+}
+.book-row-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+
+/* --- Account Deletion Danger Zone --- */
+.danger-zone-card{margin-top:24px;padding:18px 20px;border:1.5px solid #fecaca;background:#fef2f2;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.danger-zone-text h4{margin:0 0 4px;color:#991b1b;font-size:.98rem;display:flex;align-items:center;gap:8px}
+.danger-zone-text p{margin:0;color:#7f1d1d;font-size:.86rem;line-height:1.45}
+.btn-danger-outline{background:#fff;color:#b91c1c;border:1.5px solid #ef4444;padding:10px 16px;border-radius:10px;font-weight:700;font-size:.88rem;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .15s ease;white-space:nowrap}
+.btn-danger-outline:hover{background:#dc2626;color:#fff;border-color:#dc2626}
+.btn-danger-outline:disabled{opacity:.65;cursor:not-allowed}
+.del-pending-badge{display:inline-flex;align-items:center;gap:6px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:8px 12px;border-radius:999px;font-size:.82rem;font-weight:700}
+.del-modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.58);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
+.del-modal-overlay.hidden{display:none!important}
+.del-modal{background:#fff;max-width:460px;width:100%;border-radius:16px;padding:22px;box-shadow:0 20px 45px rgba(15,23,42,.25);border:1px solid #e2e8f0}
+.del-modal h3{margin:0 0 10px;color:#b91c1c;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.del-warn-box{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:12px 14px;border-radius:10px;font-size:.87rem;line-height:1.5;margin-bottom:14px}
+.del-modal textarea{width:100%;min-height:84px;padding:10px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-family:inherit;font-size:.9rem;resize:vertical;box-sizing:border-box}
+.del-check-row{display:flex;align-items:flex-start;gap:8px;margin:12px 0 16px;font-size:.86rem;color:#334155;cursor:pointer}
+.del-check-row input{margin-top:3px;width:16px;height:16px;accent-color:#dc2626}
+.del-modal-msg{padding:10px 12px;border-radius:10px;font-size:.86rem;font-weight:600;margin-bottom:12px;line-height:1.4}
+.del-modal-msg.err{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.del-modal-msg.ok{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.del-modal-msg.hidden{display:none!important}
+.del-modal-actions{display:flex;justify-content:flex-end;gap:10px}
+</style>
+    <script src="security-utils.js"></script>
+    <script src="readora-supabase.js?v=9"></script>
+    <meta property="og:title" content="Seller Panel — Manage Books on Readora">
+    <meta property="og:description" content="Add, edit, and manage your new and old book listings on Readora.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="logo2.webp">
+    <link rel="stylesheet" href="readora-theme.css">
+    <script src="readora-store.js"></script>
+</head>
+<body>
+<div class="form-container">
+  <div class="form-header">
+    <h1><i class="fa-solid fa-book-open"></i> Readora Seller Panel</h1>
+    <p>Add new books or securely modify/delete your existing listings.</p>
+  </div>
+
+  <!-- APP (seller is already signed in via the login page) -->
+  <p id="bootMsg" class="hint" style="text-align:center;margin:24px 0">Loading your account...</p>
+
+  <div id="app" class="hidden">
+    <span id="sellerLabel" class="hidden"></span>
+    <div class="seller-mobile-bar">
+      <span id="sellerActivePill" class="seller-active-pill">Add New Book</span>
+      <button type="button" id="sellerMenuToggle" class="seller-menu-toggle" aria-label="Toggle options menu" aria-expanded="false" onclick="toggleSellerMobileMenu()"><i class="fa-solid fa-bars"></i></button>
+    </div>
+
+    <div id="sellerDrawerBackdrop" class="seller-drawer-backdrop" onclick="closeSellerMobileMenu()"></div>
+    <div class="mode-selector">
+      <div class="seller-drawer-head">
+        <span><i class="fa-solid fa-bars"></i> Seller Menu</span>
+        <button type="button" class="seller-drawer-close" aria-label="Close menu" onclick="closeSellerMobileMenu()">&times;</button>
+      </div>
+      <button type="button" class="mode-btn active" onclick="switchMode('add',this)">Add New Book</button>
+      <button type="button" class="mode-btn" onclick="switchMode('edit',this)">Edit / Modify</button>
+      <button type="button" class="mode-btn" onclick="switchMode('delete',this)">Delete Book</button>
+      <button type="button" class="mode-btn" id="oosModeBtn" onclick="switchMode('oos',this)"><i class="fa-solid fa-box-open"></i> Out of Stock <span id="oosBadge" class="oos-count-badge hidden">0</span></button>
+      <button type="button" class="mode-btn" onclick="switchMode('profile',this)"><i class="fa-solid fa-user-pen"></i> Edit Profile</button>
+      <button type="button" class="seller-drawer-logout" onclick="closeSellerMobileMenu();logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+    </div>
+
+    <div id="response-message"></div>
+
+    <!-- My books (edit / delete) -->
+    <div id="listSection" class="hidden">
+      <div class="seller-search-bar" style="display:flex;gap:10px;">
+        <div class="seller-search-wrap"><input type="text" id="bookSearch" placeholder="Search my books..." oninput="syncSellerSearchClear();renderBooks()"><button type="button" id="bookSearchClear" class="seller-search-clear" aria-label="Clear search" onclick="clearSellerSearch()">&times;</button></div>
+        <button type="button" class="btn-sm" onclick="loadBooks()" title="Refresh"><i class="fa-solid fa-rotate"></i><span class="refresh-label"> Refresh</span></button>
+      </div>
+      <div id="bookList"></div>
+    </div>
+
+    <!-- Out of Stock / Refill Section -->
+    <div id="oosSection" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+        <strong style="font-size:.96rem;color:#991b1b;"><i class="fa-solid fa-triangle-exclamation"></i> Out of Stock Books — Refill to make live again</strong>
+        <button type="button" class="btn-sm" onclick="loadBooks()" title="Refresh"><i class="fa-solid fa-rotate"></i><span class="refresh-label"> Refresh</span></button>
+      </div>
+      <div id="oosList"></div>
+    </div>
+
+    <!-- Edit profile (details come from the Users sheet) -->
+    <form id="profileSection" class="hidden" onsubmit="saveProfile(event)">
+      <div class="form-grid">
+        <div class="form-group"><label><i class="fa-solid fa-envelope"></i> Email Address (cannot be changed)</label><input type="email" id="pfEmail" readonly></div>
+        <div class="form-group"><label><i class="fa-solid fa-user"></i> Full Name</label><input type="text" id="pfName" required></div>
+        <div class="form-group"><label><i class="fa-brands fa-whatsapp"></i> WhatsApp number</label><input type="tel" id="pfPhone" maxlength="10" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" required></div>
+        <div class="form-group"><label><i class="fa-solid fa-store"></i> Shop / Store Name</label><input type="text" id="pfShop" required></div>
+        <div class="form-group pf-pin-wrap" id="pfPinWrap">
+          <label><i class="fa-solid fa-map-pin"></i> PIN Code</label>
+          <div class="pf-pin-input-box">
+            <input type="text" id="pfPin" placeholder="PIN Code" maxlength="6" inputmode="numeric" autocomplete="off" onfocus="openPfPinDropdown()" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6);syncPfClear('pfPin');filterPfPinDropdown()" required>
+            <button type="button" class="pf-clear-x" id="clear_pfPin" onclick="clearPfField('pfPin')" aria-label="Clear PIN">&times;</button>
+            <i class="fa-solid fa-chevron-down pf-pin-arrow" onclick="togglePfPinDropdown()" aria-label="Toggle PIN list"></i>
+          </div>
+          <div id="pfPinDropdown" class="pf-pin-dd"></div>
+        </div>
+        <div class="form-group"><label><i class="fa-solid fa-city"></i> City</label><div class="pf-clear-box"><input type="text" id="pfCity" oninput="syncPfClear('pfCity')" required><button type="button" class="pf-clear-x" id="clear_pfCity" onclick="clearPfField('pfCity')" aria-label="Clear City">&times;</button></div></div>
+        <div class="form-group full-width">
+          <label><i class="fa-solid fa-location-dot"></i> Address</label>
+          <div class="pf-clear-box"><input type="text" id="pfAddress" oninput="syncPfClear('pfAddress')" required><button type="button" class="pf-clear-x" id="clear_pfAddress" onclick="clearPfField('pfAddress')" aria-label="Clear Address">&times;</button></div>
+        </div>
+        <button type="submit" id="pfBtn" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Save Profile</button>
+      </div>
+      <div class="danger-zone-card" id="dangerZoneCard">
+        <div class="danger-zone-text">
+          <h4><i class="fa-solid fa-triangle-exclamation"></i> Delete Seller Account</h4>
+          <p>Request permanent removal of your account and all books you have added. Admin will process it within <strong>2 working days</strong>.</p>
+        </div>
+        <div id="delReqActionWrap">
+          <button type="button" class="btn-danger-outline" id="btnOpenDelModal" onclick="openDeleteAccountModal()">
+            <i class="fa-solid fa-user-slash"></i> Request Account Deletion
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <div id="deleteAccountModal" class="del-modal-overlay hidden" onclick="if(event.target===this)closeDeleteAccountModal()">
+      <div class="del-modal">
+        <h3><i class="fa-solid fa-triangle-exclamation"></i> Request Account Deletion</h3>
+        <div id="delModalMsg" class="del-modal-msg hidden"></div>
+        <div class="del-warn-box">
+          <strong>Warning:</strong> If your account is deleted, <strong>all books you have added will be permanently deleted</strong> from Readora. Admin will review and complete your deletion request within <strong>2 working days</strong>.
+        </div>
+        <label style="display:block;font-weight:600;font-size:.86rem;color:#334155;margin-bottom:6px;">Message / Reason for deleting your account</label>
+        <textarea id="delAccountReason" placeholder="Please write why you want to delete your seller account..."></textarea>
+        <label class="del-check-row">
+          <input type="checkbox" id="delAccountConfirmChk">
+          <span>I understand that all books I have added will be permanently deleted and my account will be removed within 2 working days.</span>
+        </label>
+        <div class="del-modal-actions">
+          <button type="button" class="btn-danger-outline" style="color:#475569;border-color:#cbd5e1;" onclick="closeDeleteAccountModal()">Cancel</button>
+          <button type="button" class="btn-danger-outline" id="btnConfirmDelReq" style="background:#dc2626;color:#fff;" onclick="submitDeleteAccountRequest()">
+            <i class="fa-solid fa-paper-plane"></i> Send Request
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <form id="bookForm" onsubmit="handleFormSubmit(event)">
+      <div class="form-grid">
+        <div id="editLockBanner" class="form-group full-width edit-lock-banner hidden"><i class="fa-solid fa-lock"></i> Edit mode: Language, Condition, and Publication are locked. You can edit Book Name, Author, Category, ISBN, Price, Status, Stock, Photo, and Description.</div>
+        <div id="bookIdGroup" class="form-group full-width hidden">
+          <label><i class="fa-solid fa-id-badge"></i> Your Book ID</label>
+          <input type="text" id="BookId" name="BookId" readonly>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-envelope"></i> Email Address<span class="label-sub">from your account</span></label>
+          <input type="email" id="EmailAddress" name="Email Address" readonly>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-user"></i> Seller Name<span class="label-sub">from your account</span></label>
+          <input type="text" id="SellerName" name="Seller name" readonly>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-language"></i> Language</label>
+          <select name="Language" id="languageSelect" onchange="handleLanguageChange()" required>
+            <option value="" hidden disabled selected>Select Language</option>
+            <option value="English">English</option>
+            <option value="Bengali">Bengali</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-building"></i> Publishers</label>
+          <div class="dropdown-wrap">
+            <input type="text" id="publisherSearch" placeholder="Select publisher..." readonly onclick="toggleDropdown('publisher')" autocomplete="off">
+            <i class="fa-solid fa-chevron-down dropdown-caret" aria-hidden="true"></i>
+          </div>
+          <input type="hidden" name="Publishers" id="PublisherValue">
+          <div id="publisherDropdown" class="dropdown-list"></div>
+          <div id="customPublisherWrap" class="custom-pub-wrap hidden clearable-wrap">
+            <input type="text" id="customPublisherInput" class="lang-field" placeholder="Enter publisher name..." autocomplete="off" oninput="onCustomPublisherInput();syncClearBtns()" onkeydown="handleSuggestKey(event,'publisher')" onfocus="renderWordSuggestions('publisher')">
+            <button type="button" class="input-clear-btn" data-clear-for="customPublisherInput" aria-label="Clear publisher" ontouchstart="handleClearBtnPress(event,'customPublisherInput')" onmousedown="handleClearBtnPress(event,'customPublisherInput')" onclick="handleClearBtnPress(event,'customPublisherInput')">&times;</button>
+            <div id="customPublisherSuggest" class="suggest-list"></div>
+            <div class="hint" id="customPublisherInput-err"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-book"></i> Book Title</label>
+          <div class="clearable-wrap">
+            <input type="text" id="bookTitle" name="Book Title" class="lang-field" placeholder="Enter book title" autocomplete="off" style="width:100%;" oninput="checkLangFields();renderWordSuggestions('book_title');syncClearBtns();checkDuplicateListing()" onfocus="renderWordSuggestions('book_title')" onblur="this.value=formatTitleCaseInput(this.value);autoFetchCategoryForBook();checkDuplicateListing()" onkeydown="handleSuggestKey(event,'book_title')">
+            <button type="button" class="input-clear-btn" data-clear-for="bookTitle" aria-label="Clear book title" ontouchstart="handleClearBtnPress(event,'bookTitle')" onmousedown="handleClearBtnPress(event,'bookTitle')" onclick="handleClearBtnPress(event,'bookTitle')">&times;</button>
+            <div id="bookTitleSuggest" class="suggest-list"></div>
+          </div>
+          <div class="hint" id="bookTitle-err"></div>
+          <div id="dupBookBanner" class="dup-banner hidden">
+            <span id="dupBookText"></span>
+            <button type="button" onclick="openDuplicateForEdit()">Edit existing</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-feather"></i> Author</label>
+          <div class="clearable-wrap">
+            <input type="text" id="authorName" name="Author" class="lang-field" placeholder="Author name" autocomplete="off" style="width:100%;" oninput="checkLangFields();renderWordSuggestions('author');syncClearBtns()" onfocus="renderWordSuggestions('author')" onblur="this.value=formatTitleCaseInput(this.value)" onkeydown="handleSuggestKey(event,'author')">
+            <button type="button" class="input-clear-btn" data-clear-for="authorName" aria-label="Clear author" ontouchstart="handleClearBtnPress(event,'authorName')" onmousedown="handleClearBtnPress(event,'authorName')" onclick="handleClearBtnPress(event,'authorName')">&times;</button>
+            <div id="authorNameSuggest" class="suggest-list"></div>
+          </div>
+          <div class="hint" id="authorName-err"></div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-layer-group"></i> Category (Genre)</label>
+          <div class="dropdown-wrap">
+            <input type="text" id="categorySearch" placeholder="Select category..." readonly onclick="toggleDropdown('category')" autocomplete="off">
+            <i class="fa-solid fa-chevron-down dropdown-caret" aria-hidden="true"></i>
+          </div>
+          <input type="hidden" name="Category" id="CategoryValue">
+          <div id="categoryDropdown" class="dropdown-list"></div>
+          <div class="hint" id="categorySearch-err"></div>
+          <div class="hint" id="categoryAutoNote" style="color:#0f766e;"></div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-barcode"></i> ISBN</label>
+          <div class="isbn-row">
+            <div class="clearable-wrap">
+              <input type="text" id="isbnField" name="ISBN" placeholder="9780062315007" style="width:100%;" oninput="syncClearBtns()" onblur="lookupIsbnInDb(this.value)">
+              <button type="button" class="input-clear-btn" data-clear-for="isbnField" aria-label="Clear ISBN" ontouchstart="handleClearBtnPress(event,'isbnField')" onmousedown="handleClearBtnPress(event,'isbnField')" onclick="handleClearBtnPress(event,'isbnField')">&times;</button>
+            </div>
+            <button type="button" class="isbn-scan-btn" onclick="openIsbnScanner()" title="Scan ISBN Barcode with Camera" aria-label="Scan ISBN Barcode">
+              <i class="fa-solid fa-barcode"></i><i class="fa-solid fa-camera" style="font-size:.82rem;"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <div class="price-grid-3">
+            <div class="price-field-box">
+              <label for="originalPriceInput">Original Book Price</label>
+              <div class="price-input-wrap">
+                <input type="number" step="0.01" min="0" id="originalPriceInput" name="Old Price" placeholder="200" oninput="onPriceChange('original')">
+                <span class="price-unit-right">₹</span>
+              </div>
+            </div>
+            <div class="price-field-box">
+              <label for="discountPercentInput">Discount</label>
+              <div class="price-input-wrap">
+                <input type="number" step="0.1" min="0" max="100" id="discountPercentInput" placeholder="52" oninput="onPriceChange('discount')">
+                <span class="price-unit-right">%</span>
+              </div>
+            </div>
+            <div class="price-field-box price-col-selling">
+              <label for="sellingPriceInput">Selling Price</label>
+              <div class="price-input-wrap">
+                <input type="number" step="0.01" min="0" id="sellingPriceInput" name="New Price" placeholder="160" oninput="onPriceChange('selling')">
+                <span class="price-unit-right">₹</span>
+              </div>
+            </div>
+          </div>
+          <div id="priceStatusNote" class="price-status-note"></div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-star-half-stroke"></i> Condition</label>
+          <select name="Condition" id="conditionSelect" onchange="handleConditionChange();checkDuplicateListing()"><option value="New">New</option><option value="Old">Old</option></select>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-circle-check"></i> Status</label>
+          <select name="Status" id="statusSelect"><option value="New Arrival">New Arrival</option><option value="Best Selling">Best Selling</option><option value="Both">Both</option><option value="None">None</option></select>
+        </div>
+
+        <div class="form-group">
+          <label for="stockQtyInput"><i class="fa-solid fa-boxes-stacked"></i> Stock Quantity</label>
+          <input type="number" id="stockQtyInput" name="Stock" min="0" step="1" value="1" placeholder="e.g. 5">
+        </div>
+
+        <!-- Image: Upload or Camera only (no link pasting) -->
+        <div class="form-group full-width">
+          <div id="oldBookPhotoNotice" class="hidden" style="background:#fff7ed;border:1px solid #fdba74;color:#9a3412;padding:10px 14px;border-radius:8px;font-size:.86rem;font-weight:600;margin-bottom:10px;">
+            <i class="fa-solid fa-camera"></i> For old books, photos can only be captured live via camera—gallery uploads are disabled to ensure authentic condition photos.
+          </div>
+          <input type="hidden" id="imageUrl" name="Image" value="">
+          <div class="img-actions">
+            <button type="button" class="btn-sm" onclick="openLiveCamera()"><i class="fa-solid fa-camera"></i> Take Photo</button>
+            <button type="button" id="galBtn" class="btn-sm alt" onclick="document.getElementById('galInput').click()"><i class="fa-solid fa-images"></i> Choose from Gallery</button>
+            <img id="imgPreview" class="hidden" alt="Selected image">
+            <button type="button" id="imgRemove" class="btn-sm red hidden" onclick="clearImage()">Remove</button>
+          </div>
+          <input type="file" id="camInput" accept="image/*" capture="environment" class="hidden" onchange="pickImage(this, 'camera')">
+          <input type="file" id="galInput" accept="image/*" class="hidden" onchange="pickImage(this, 'gallery')">
+        </div>
+
+        <!-- Live Camera Viewfinder Modal (prevents folder/gallery selection) -->
+        <div id="cameraModal" class="camera-modal hidden" role="dialog" aria-modal="true" aria-label="Live Camera">
+          <div class="camera-box">
+            <div class="camera-head">
+              <span><i class="fa-solid fa-camera"></i> Capture Book Photo</span>
+              <button type="button" class="btn-sm gray" onclick="closeLiveCamera()">Close</button>
+            </div>
+            <div class="camera-video-wrap">
+              <video id="liveCamVideo" autoplay playsinline muted></video>
+            </div>
+            <div class="camera-controls">
+              <button type="button" class="btn-sm" onclick="switchCameraFacing()"><i class="fa-solid fa-camera-rotate"></i> Flip</button>
+              <button type="button" class="cam-shutter" onclick="snapLivePhoto()" title="Capture Photo" aria-label="Capture Photo"></button>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ISBN Barcode Scanner Modal -->
+        <div id="isbnScannerModal" class="camera-modal hidden" role="dialog" aria-modal="true" aria-label="Scan ISBN Barcode">
+          <div class="camera-box">
+            <div class="camera-head">
+              <span><i class="fa-solid fa-barcode"></i> Scan Book ISBN Barcode</span>
+              <button type="button" class="btn-sm gray" onclick="closeIsbnScanner()">Close</button>
+            </div>
+            <div class="camera-video-wrap" id="isbnVideoWrap" style="position:relative;">
+              <video id="isbnScanVideo" autoplay playsinline muted style="width:100%;display:block;"></video>
+              <div id="isbnQrFallback" class="hidden" style="width:100%;"></div>
+              <div class="scan-guide-line" id="isbnGuideLine"></div>
+              <div id="isbnCamError" class="isbn-cam-error hidden"></div>
+            </div>
+            <div id="isbnScanStatus" class="scan-status">Point rear camera at the back-cover barcode...</div>
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <label><i class="fa-solid fa-align-left"></i> Description (Max 150 words)</label>
+          <textarea name="Description" id="descriptionField" class="lang-field" placeholder="Write description..." oninput="checkWordCount(this);checkLangFields()"></textarea>
+          <div class="hint" id="descriptionField-err"></div>
+          <div class="word-count"><span id="wordCountDisplay">0</span>/150 words</div>
+        </div>
+
+        <div class="form-group full-width" id="keepLangPubWrap">
+          <label class="keep-toggle-row">
+            <input type="checkbox" id="keepLangPubToggle" onchange="try{localStorage.setItem('readora_keep_lang_pub', this.checked?'1':'0');}catch(e){}">
+            <span>Keep Language &amp; Publisher selected after adding a book (if you add multiple books from the same publisher)</span>
+          </label>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn-submit"><i class="fa-solid fa-paper-plane"></i> Add Book to Spreadsheet</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const scriptURL = 'https://script.google.com/macros/s/AKfycbytkKNosSa4ntwBl7RqFn0JtxK4Gy8EkoiWTgaSgjl_OcMoB-25C4qmTsWCbx46oRn-XQ/exec';
+let mode = 'add', seller = null, profile = null, token = null, books = [], selectedImage = null, selectedImageSource = null;
+let camStream = null, camFacing = 'environment';
+const $ = id => document.getElementById(id);
+
+function safeNavigate(target) {
+  try {
+    if (!location.origin || location.origin === 'null' || location.protocol === 'blob:' || location.protocol === 'about:') {
+      return false;
+    }
+    location.replace(target);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+const datasets = {
+  English: {
+    category: ["Novel","Fiction","Short Stories","Poetry","Drama","Mystery","History","Biography","Science Fiction","Travel","Children's","Essays"],
+    publisher: ["Penguin Books","HarperCollins","Oxford University Press","Random House","Macmillan","Bloomsbury","Other"]
+  },
+  Bengali: {
+    category: ["উপন্যাস","গল্প","ছোটগল্প","কবিতা","নাটক","রহস্য","ইতিহাস","জীবনী","বিজ্ঞান কল্পকাহিনি","ভ্রমণ","শিশুসাহিত্য","প্রবন্ধ"],
+    publisher: ["আনন্দ পাবলিশার্স","দে'জ পাবলিশিং","পত্রভারতী","সাহিত্য সংসদ","মিত্র ও ঘোষ পাবলিশার্স","দীপ প্রকাশন","অন্যান্য"]
+  }
+};
+
+async function loadCustomCatalogOptions() {
+  try {
+    const res = typeof sbPublicQuery === 'function'
+      ? await sbPublicQuery('catalog_options', 'select=type,language,name&order=name.asc')
+      : null;
+    if (!res) return;
+    if (!res.ok) return;
+    const rows = await res.json();
+    if (!Array.isArray(rows)) return;
+    rows.forEach(r => {
+      const lang = r.language;
+      const key = r.type === 'publication' ? 'publisher' : (r.type === 'category' ? 'category' : '');
+      const val = String(r.name || '').trim();
+      if (!lang || !key || !val || !datasets[lang] || !Array.isArray(datasets[lang][key])) return;
+      if (!datasets[lang][key].some(item => item.toLowerCase() === val.toLowerCase())) {
+        datasets[lang][key].push(val);
+      }
+      if (key === 'category' && typeof addWordLibEntry === 'function') {
+        addWordLibEntry('category', lang, val, val, '');
+      }
+    });
+  } catch (e) { /* keep built-in lists if offline */ }
+}
+loadCustomCatalogOptions();
+
+const placeholders = {
+  English: {bookTitle:"Enter book title in English", authorName:"Author name in English", customPublisherInput:"Enter publisher name in English", descriptionField:"Write description in English..."},
+  Bengali: {bookTitle:"বইয়ের নাম বাংলায় লিখুন", authorName:"লেখকের নাম বাংলায়", customPublisherInput:"প্রকাশকের নাম বাংলায় লিখুন", descriptionField:"বাংলায় বিবরণ লিখুন..."}
+};
+
+/* ---------- API layer: one web app, every call carries the login token ---------- */
+const api = {
+  post: body => {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tid = ctrl ? setTimeout(() => ctrl.abort(), 25000) : null;
+    return fetch(scriptURL, { method: 'POST', body: JSON.stringify({ ...body, token }), signal: ctrl ? ctrl.signal : undefined })
+      .then(r => r.json())
+      .then(r => { if (r && r.code === 'auth') logout(); return r; })
+      .finally(() => { if (tid) clearTimeout(tid); });
+  },          // session expired -> login page
+  getProfile: () => api.post({ action: 'getProfile' }),
+  saveProfile: p => api.post({ action: 'updateProfile', ...p }),
+  getMyBooks: () => api.post({ action: 'getMyBooks' }),                         // read from the seller's own sheet
+  saveBook: (action, data) => api.post({ action, ...data }),                    // 'add' | 'edit' | 'delete'
+  refillStock: (bookId, stock) => api.post({ action: 'refillStock', BookId: bookId, Stock: stock })
+};
+
+/* ---------- Messages ---------- */
+function showMessage(text, ok) {
+  const m = $('response-message');
+  m.textContent = text; m.className = ok ? 'success-bg' : 'error-bg'; m.style.display = 'block';
+  m.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function setButtonLoading(button, label) {
+  if (!button) return;
+  button.dataset.originalHtml = button.innerHTML;
+  button.disabled = true;
+  button.classList.add('is-loading');
+  button.innerHTML = '<span class="button-spinner" aria-hidden="true"></span>' + label;
+}
+function clearButtonLoading(button) {
+  if (!button) return;
+  button.disabled = false;
+  button.classList.remove('is-loading');
+  if (button.dataset.originalHtml !== undefined) {
+    button.innerHTML = button.dataset.originalHtml;
+    delete button.dataset.originalHtml;
+  }
+}
+function showActionResult(r, fallback, failure) {
+  const ok = !!(r && (r.ok === true || r.success === true));
+  const detail = r && r.message;
+  showMessage(ok ? 'Done! ' + (detail || fallback) : (detail || failure), ok);
+}
+function showCustomConfirm(message, title = 'Please confirm', confirmLabel = 'OK') {
+  return new Promise(resolve => {
+    let overlay = $('custom-confirm-overlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'custom-confirm-overlay';
+      overlay.className = 'custom-confirm-overlay';
+      overlay.innerHTML = '<div class="custom-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="custom-confirm-title" aria-describedby="custom-confirm-message"><h2 id="custom-confirm-title" class="custom-confirm-title"></h2><p id="custom-confirm-message" class="custom-confirm-message"></p><div class="custom-confirm-actions"><button type="button" class="custom-confirm-cancel">Cancel</button><button type="button" class="custom-confirm-ok"></button></div></div>';
+      document.body.appendChild(overlay);
+    }
+
+    const titleNode = $('custom-confirm-title');
+    const messageNode = $('custom-confirm-message');
+    const cancelButton = overlay.querySelector('.custom-confirm-cancel');
+    const confirmButton = overlay.querySelector('.custom-confirm-ok');
+    const previousFocus = document.activeElement;
+    let settled = false;
+    titleNode.textContent = title;
+    messageNode.textContent = message;
+    confirmButton.textContent = confirmLabel;
+
+    const finish = confirmed => {
+      if (settled) return;
+      settled = true;
+      overlay.classList.remove('open');
+      document.removeEventListener('keydown', onKeyDown);
+      setTimeout(() => { if (previousFocus && previousFocus.focus) previousFocus.focus(); }, 0);
+      resolve(confirmed);
+    };
+    const onKeyDown = event => {
+      if (event.key === 'Escape') { event.preventDefault(); finish(false); }
+    };
+
+    cancelButton.onclick = () => finish(false);
+    confirmButton.onclick = () => finish(true);
+    overlay.onclick = event => { if (event.target === overlay) finish(false); };
+    document.addEventListener('keydown', onKeyDown);
+    requestAnimationFrame(() => {
+      overlay.classList.add('open');
+      cancelButton.focus();
+    });
+  });
+}
+
+/* ---------- Session (created by log.html) ---------- */
+
+/* ---------- Seller Search Clear ---------- */
+function syncSellerSearchClear() {
+  const inp = $('bookSearch'), btn = $('bookSearchClear');
+  if (inp && btn) btn.classList.toggle('visible', inp.value.length > 0);
+}
+function syncSellerStickyOffsets() {
+  const hdr = document.querySelector('.form-header');
+  const mobBar = document.querySelector('.seller-mobile-bar');
+  const hdrH = hdr ? Math.ceil(hdr.getBoundingClientRect().height) : 84;
+  const mobVisible = mobBar && window.getComputedStyle(mobBar).display !== 'none';
+  const mobH = mobVisible ? Math.ceil(mobBar.getBoundingClientRect().height) : 0;
+  document.documentElement.style.setProperty('--seller-header-h', hdrH + 'px');
+  document.documentElement.style.setProperty('--seller-search-top', (hdrH + mobH) + 'px');
+}
+window.addEventListener('DOMContentLoaded', () => {
+  syncSellerSearchClear();
+  syncSellerStickyOffsets();
+});
+window.addEventListener('resize', syncSellerStickyOffsets);
+function clearSellerSearch() {
+  const inp = $('bookSearch');
+  if (!inp) return;
+  inp.value = '';
+  syncSellerSearchClear();
+  inp.focus();
+  renderBooks();
+}
+
+/* ---------- 10-Min Idle Auto-Logout & Unsaved Form Draft Cache ---------- */
+const SELLER_IDLE_MS = 10 * 60 * 1000;
+let sellerIdleTimer = null;
+let sellerLastActivity = Date.now();
+
+function sellerDraftKey(kind) {
+  const email = (seller && seller.email) ? String(seller.email).toLowerCase() : 'guest';
+  return 'readora_seller_draft_' + kind + '_' + email;
+}
+
+function saveSellerFormDrafts() {
+  try {
+    if (!seller || !seller.email) return;
+    const bookForm = $('bookForm');
+    if (bookForm && !bookForm.classList.contains('hidden')) {
+      const data = {};
+      let hasUserInput = false;
+      bookForm.querySelectorAll('input, select, textarea').forEach(el => {
+        if (el.type === 'file' || el.readOnly) return;
+        const key = el.id || el.name;
+        if (!key) return;
+        data[key] = el.type === 'checkbox' ? el.checked : el.value;
+        if (['bookTitle', 'authorName', 'descriptionField', 'imageUrl', 'ISBN', 'New Price', 'Old Price'].includes(key) && String(el.value || '').trim()) {
+          hasUserInput = true;
+        }
+      });
+      if (hasUserInput) {
+        localStorage.setItem(sellerDraftKey('book'), JSON.stringify({
+          mode: mode,
+          bookId: ($('BookId') && $('BookId').value) || '',
+          fields: data,
+          savedAt: Date.now()
+        }));
+      }
+    }
+    const pfForm = $('profileSection');
+    if (pfForm && !pfForm.classList.contains('hidden')) {
+      const pf = {};
+      pfForm.querySelectorAll('input').forEach(el => {
+        if (!el.readOnly && el.id) pf[el.id] = el.value;
+      });
+      if (Object.keys(pf).length) {
+        localStorage.setItem(sellerDraftKey('profile'), JSON.stringify({ fields: pf, savedAt: Date.now() }));
+      }
+    }
+  } catch (e) {}
+}
+
+function clearSellerFormDraft(kind) {
+  try { localStorage.removeItem(sellerDraftKey(kind)); } catch (e) {}
+}
+
+function restoreSellerBookDraft() {
+  try {
+    const raw = localStorage.getItem(sellerDraftKey('book'));
+    if (!raw) return;
+    const draft = JSON.parse(raw);
+    if (!draft || !draft.fields) return;
+    if (draft.mode === 'add') {
+      const f = $('bookForm');
+      if (!f) return;
+      Object.entries(draft.fields).forEach(([k, v]) => {
+        const el = $(k) || f.elements[k];
+        if (el && el.type !== 'file' && !el.readOnly) {
+          if (el.type === 'checkbox') el.checked = !!v;
+          else el.value = v;
+        }
+      });
+      if (typeof handleLanguageChange === 'function') handleLanguageChange(true);
+      if (typeof handleConditionChange === 'function') handleConditionChange();
+      if ($('descriptionField') && typeof checkWordCount === 'function') checkWordCount($('descriptionField'));
+      if (typeof syncDiscountFromPrices === 'function') syncDiscountFromPrices();
+    }
+  } catch (e) {}
+}
+
+function resetSellerIdleTimer() {
+  sellerLastActivity = Date.now();
+  clearTimeout(sellerIdleTimer);
+  sellerIdleTimer = setTimeout(() => {
+    saveSellerFormDrafts();
+    alert('You were logged out after 10 minutes of inactivity. Your unsaved form inputs have been saved on this device.');
+    logout();
+  }, SELLER_IDLE_MS);
+}
+
+(function initSellerIdleAndDrafts() {
+  ['click', 'keydown', 'input', 'change', 'touchstart', 'scroll', 'mousemove'].forEach(ev => {
+    window.addEventListener(ev, () => {
+      if (Date.now() - sellerLastActivity > 1000) resetSellerIdleTimer();
+    }, { passive: true });
+  });
+  document.addEventListener('input', () => saveSellerFormDrafts(), true);
+  document.addEventListener('change', () => saveSellerFormDrafts(), true);
+  window.addEventListener('beforeunload', () => saveSellerFormDrafts());
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Date.now() - sellerLastActivity >= SELLER_IDLE_MS) {
+      saveSellerFormDrafts();
+      alert('Session expired after 10 minutes of inactivity. Your unsaved form inputs have been saved on this device.');
+      logout();
+    }
+  });
+  resetSellerIdleTimer();
+})();
+
+function logout() {
+  if (token) { try { fetch(scriptURL, { method: 'POST', body: JSON.stringify({ action: 'logout', token }), keepalive: true }); } catch (e) {} }
+  try { sessionStorage.removeItem('readora_user'); sessionStorage.removeItem('seller'); sessionStorage.removeItem('readora_seller_profile_v1'); } catch (e) {}
+  window.location.replace('log.html?logged_out=1');
+}
+function enterApp() {
+  $('bootMsg').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('sellerLabel').textContent = seller.name; fillSeller(); preloadMyBooksForDupCheck(); initKeepLangPubToggle();
+}
+function fillSeller() { $('SellerName').value = seller.name; $('EmailAddress').value = seller.email; }
+
+function backToLogin(msg) {
+  $('bootMsg').innerHTML = '';
+  $('bootMsg').append(msg + ' ');
+  const a = document.createElement('a'); a.href = 'log.html'; a.textContent = 'Go to login'; $('bootMsg').append(a);
+  setTimeout(() => safeNavigate('log.html'), 3000);
+}
+
+(function startSession() {
+  let u = null;
+  try { u = JSON.parse(sessionStorage.getItem('readora_user') || 'null'); } catch (e) {}
+  if (!u) return backToLogin('You are not logged in.');
+  if (u.role === 'admin') { safeNavigate('admin.html'); return; }        // admin has its own page
+  if (u.role !== 'seller') return backToLogin('This panel is only for sellers.');
+  if (!u.token) return backToLogin('Login token missing - the server may still be running old code (deploy a New version). Please login again.');
+  token = u.token;
+
+  const PROF_CACHE_KEY = 'readora_seller_profile_v1';
+  let enteredFast = false;
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(PROF_CACHE_KEY) || 'null');
+    if (cached && cached.token === token && cached.profile && cached.profile.email) {
+      profile = cached.profile;
+      seller = { email: profile.email, name: profile.name || '' };
+      enteredFast = true;
+    } else if (u.email && u.name) {
+      profile = {
+        email: u.email,
+        name: u.name,
+        phone: u.phone || '',
+        shopName: u.shopName || '',
+        address: u.address || '',
+        city: u.city || '',
+        pincode: u.pincode || '',
+        sellerCode: u.sellerCode || ''
+      };
+      seller = { email: profile.email, name: profile.name };
+      enteredFast = true;
+    }
+  } catch (e) {}
+
+  if (enteredFast) {
+    enterApp();
+    setTimeout(restoreSellerBookDraft, 120);
+  }
+
+  // Silently verify token & refresh latest profile from server in background
+  api.getProfile().then(r => {
+    if (r && r.success && r.profile) {
+      profile = r.profile;
+      seller = { email: profile.email, name: profile.name };
+      try { sessionStorage.setItem(PROF_CACHE_KEY, JSON.stringify({ token, profile })); } catch (e) {}
+      if (!enteredFast) {
+        setTimeout(restoreSellerBookDraft, 150);
+        enterApp();
+      } else {
+        $('sellerLabel').textContent = seller.name;
+        fillSeller();
+        if ($('profileSection') && !$('profileSection').classList.contains('hidden')) {
+          fillProfile();
+        }
+      }
+    } else if (!enteredFast) {
+      console.error('getProfile failed', r);
+      $('bootMsg').textContent = 'Could not load your account: ' + ((r && r.message) || 'unknown server answer') + ' (reload the page, or login again)';
+    }
+  }).catch(err => {
+    console.error(err);
+    if (!enteredFast) {
+      $('bootMsg').textContent = 'Could not reach the server. Check that the web app is deployed (Execute as: Me, Who has access: Anyone) and that this page uses its /exec URL.';
+    }
+  });
+})();
+
+/* ---------- Modes ---------- */
+function toggleSellerMobileMenu() {
+  const nav = document.querySelector('.mode-selector');
+  const btn = document.getElementById('sellerMenuToggle');
+  const bd = document.getElementById('sellerDrawerBackdrop');
+  if (!nav || !btn) return;
+  const open = nav.classList.toggle('mobile-open');
+  if (bd) bd.classList.toggle('open', open);
+  btn.classList.toggle('active', open);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function closeSellerMobileMenu() {
+  const nav = document.querySelector('.mode-selector');
+  const btn = document.getElementById('sellerMenuToggle');
+  const bd = document.getElementById('sellerDrawerBackdrop');
+  if (nav) nav.classList.remove('mobile-open');
+  if (bd) bd.classList.remove('open');
+  if (btn) { btn.classList.remove('active'); btn.setAttribute('aria-expanded', 'false'); }
+}
+document.addEventListener('click', (e) => {
+  const nav = document.querySelector('.mode-selector');
+  const btn = document.getElementById('sellerMenuToggle');
+  if (!nav || !btn || !nav.classList.contains('mobile-open')) return;
+  if (!nav.contains(e.target) && !btn.contains(e.target)) closeSellerMobileMenu();
+});
+const SELLER_MODE_LABELS = { add: 'Add New Book', edit: 'Edit / Modify', delete: 'Delete Book', oos: 'Out of Stock', profile: 'Edit Profile' };
+function switchMode(m, btn) {
+  closeSellerMobileMenu();
+  const pill = document.getElementById('sellerActivePill');
+  if (pill) pill.textContent = SELLER_MODE_LABELS[m] || 'Seller Menu';
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+  $('response-message').style.display = 'none';
+  restoreBookFormHome();
+  resetForm();
+  const isBook = m !== 'profile';
+  $('profileSection').classList.toggle('hidden', isBook);
+  if ($('oosSection')) $('oosSection').classList.toggle('hidden', m !== 'oos');
+  $('listSection').classList.toggle('hidden', m === 'add' || m === 'oos' || !isBook);
+  $('bookForm').classList.toggle('hidden', !isBook || m === 'delete' || m === 'edit' || m === 'oos');
+  $('bookIdGroup').classList.toggle('hidden', m !== 'edit');
+  $('submitBtn').innerHTML = m === 'edit' ? '<i class="fa-solid fa-floppy-disk"></i> Save Changes' : '<i class="fa-solid fa-paper-plane"></i> Add Book to Spreadsheet';
+  if (m === 'profile') fillProfile();
+  else if (m !== 'add') loadBooks();
+}
+
+/* ---------- Edit profile ---------- */
+function fillProfile() {
+  $('pfEmail').value = profile.email; $('pfName').value = profile.name;
+  $('pfPhone').value = String(profile.phone || '').replace(/^91(?=\d{10}$)/, '');
+  $('pfShop').value = profile.shopName; $('pfAddress').value = profile.address;
+  $('pfCity').value = profile.city; $('pfPin').value = profile.pincode; syncPfClear('pfPin'); syncPfClear('pfCity'); syncPfClear('pfAddress');
+  if (typeof checkMyDeletionRequest === 'function') checkMyDeletionRequest();
+  try {
+    const raw = localStorage.getItem(sellerDraftKey('profile'));
+    if (raw) {
+      const draft = JSON.parse(raw);
+      if (draft && draft.fields) {
+        let restored = false;
+        Object.entries(draft.fields).forEach(([id, val]) => {
+          const el = $(id);
+          if (el && !el.readOnly && val !== undefined && String(val).trim() !== '' && String(val) !== String(el.value)) {
+            el.value = val;
+            restored = true;
+          }
+        });
+      }
+    }
+  } catch (e) {}
+}
+
+let pfPinList = [];
+let pfPinMap = new Map();
+
+async function loadPfServiceablePins() {
+  try {
+    let rows = null;
+    if (typeof fetchSellerPincodesFast === 'function') {
+      rows = await fetchSellerPincodesFast();
+    } else {
+      const r = await fetch('https://bxivghromqjuzrsatisk.supabase.co/rest/v1/seller_serviceable_pincodes?select=id,pincode,city,area&order=pincode.asc&limit=1000', {
+        cache: 'no-store',
+        headers: { apikey: 'sb_publishable_dxdXuhBao3X1D5n9PO_gqA_5Jr-ycXm' }
+      });
+      if (r.ok) rows = await r.json();
+    }
+    if (Array.isArray(rows)) {
+      pfPinList = rows.map(r => ({ pincode: String(r.pincode || '').trim(), city: String(r.city || '').trim(), area: String(r.area || '').trim() }))
+        .filter(r => /^\d{6}$/.test(r.pincode))
+        .sort((a, b) => a.pincode.localeCompare(b.pincode));
+      pfPinMap = new Map(pfPinList.map(r => [r.pincode, r]));
+    }
+  } catch (e) { console.error('Failed to load seller PIN codes:', e); }
+}
+loadPfServiceablePins();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadPfServiceablePins(); });
+
+function renderPfPinDropdown(q) {
+  const dd = $('pfPinDropdown');
+  if (!dd) return;
+  const s = String(q || '').trim().toLowerCase();
+  const hits = pfPinList.filter(r => !s || r.pincode.includes(s) || r.city.toLowerCase().includes(s) || r.area.toLowerCase().includes(s));
+  dd.innerHTML = '';
+  if (!hits.length) {
+    const d = document.createElement('div');
+    d.style.cssText = 'padding:10px;font-size:.82rem;color:#b91c1c;text-align:center;';
+    d.textContent = 'Not serviceable — select a listed PIN code.';
+    dd.appendChild(d);
+    return;
+  }
+  hits.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'pf-pin-item';
+    const c1 = document.createElement('strong'); c1.style.color = '#2b6e55'; c1.textContent = item.pincode;
+    const c2 = document.createElement('span'); c2.style.color = '#555'; c2.textContent = item.city;
+    row.append(c1, c2);
+    row.onmousedown = (ev) => {
+      ev.preventDefault();
+      $('pfPin').value = item.pincode;
+      applyPfPinInfo(item);
+      closePfPinDropdown();
+      saveSellerFormDrafts();
+    };
+    dd.appendChild(row);
+  });
+}
+async function applyPfPinInfo(item) {
+  if (!item) return;
+  $('pfCity').value = item.city || '';
+  const fallbackAddr = item.area && item.area.toLowerCase() !== (item.city || '').toLowerCase()
+    ? (item.area + ', ' + item.city + ', West Bengal')
+    : (item.city + ', West Bengal');
+  $('pfAddress').value = fallbackAddr; syncPfClear('pfPin'); syncPfClear('pfCity'); syncPfClear('pfAddress');
+  const pinNow = item.pincode;
+  try {
+    const r = await fetch('https://api.postalpincode.in/pincode/' + encodeURIComponent(pinNow));
+    const d = await r.json();
+    const e = Array.isArray(d) ? d[0] : null;
+    if (e && e.Status === 'Success' && e.PostOffice && e.PostOffice.length && $('pfPin').value.trim() === pinNow) {
+      const po = e.PostOffice.find(p => /Sub Post Office|Head Post Office/i.test(p.BranchType || '')) || e.PostOffice[0];
+      if ($('pfAddress').value === fallbackAddr || !$('pfAddress').value.trim()) {
+        $('pfAddress').value = [po.Name, po.District, po.State].filter(Boolean).join(', ');
+      }
+    }
+  } catch (err) {}
+}
+function closePfPinDropdown() {
+  const dd = $('pfPinDropdown'), wrap = $('pfPinWrap');
+  if (dd) dd.classList.remove('open');
+  if (wrap) wrap.classList.remove('open');
+}
+
+function syncPfClear(id) {
+  const inp = $(id), x = $('clear_' + id);
+  if (inp && x) x.classList.toggle('visible', inp.value.length > 0);
+}
+function clearPfField(id) {
+  const inp = $(id);
+  if (!inp) return;
+  inp.value = '';
+  syncPfClear(id);
+  if (id === 'pfPin') {
+    if ($('pfCity')) { $('pfCity').value = ''; syncPfClear('pfCity'); }
+    if ($('pfAddress')) { $('pfAddress').value = ''; syncPfClear('pfAddress'); }
+    closePfPinDropdown();
+    return;
+  }
+  inp.focus();
+}
+
+function openPfPinDropdown() {
+  renderPfPinDropdown($('pfPin').value);
+  $('pfPinDropdown').classList.add('open');
+  if ($('pfPinWrap')) $('pfPinWrap').classList.add('open');
+}
+function togglePfPinDropdown() {
+  if ($('pfPinDropdown').classList.contains('open')) closePfPinDropdown();
+  else { openPfPinDropdown(); }
+}
+function filterPfPinDropdown() {
+  const v = $('pfPin').value.trim();
+  if (!v || v.replace(/\D/g, '').length < 6) {
+    if ($('pfCity')) { $('pfCity').value = ''; syncPfClear('pfCity'); }
+    if ($('pfAddress')) { $('pfAddress').value = ''; syncPfClear('pfAddress'); }
+  }
+  if (!v) {
+    closePfPinDropdown();
+    return;
+  }
+  renderPfPinDropdown(v);
+  openPfPinDropdown();
+}
+function fillPfLiveLocation() {
+  const btn = $('pfLiveLocBtn');
+  if (!navigator.geolocation) return showMessage('Live location is not supported on this browser. Type your address manually.', false);
+  const orig = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Detecting...';
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const lat = pos.coords.latitude.toFixed(6), lon = pos.coords.longitude.toFixed(6);
+    let addr = 'Live Location: https://maps.google.com/?q=' + lat + ',' + lon;
+    try {
+      const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + lat + '&lon=' + lon);
+      const d = await r.json();
+      if (d && d.display_name) addr = d.display_name + ' (Map: https://maps.google.com/?q=' + lat + ',' + lon + ')';
+    } catch (e) {}
+    $('pfAddress').value = addr;
+    saveSellerFormDrafts();
+    btn.disabled = false; btn.innerHTML = orig;
+  }, () => {
+    btn.disabled = false; btn.innerHTML = orig;
+    showMessage('Could not get live location. Please type your address manually.', false);
+  }, { enableHighAccuracy: true, timeout: 10000 });
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.pf-pin-wrap')) closePfPinDropdown();
+});
+
+function saveProfile(e) {
+  e.preventDefault();
+  const p = { name: $('pfName').value.trim(), phone: $('pfPhone').value.trim(), shopName: $('pfShop').value.trim(),
+              address: $('pfAddress').value.trim(), city: $('pfCity').value.trim(), pincode: $('pfPin').value.trim() };
+  if (!/^(?:\+?91|0)?[6-9]\d{9}$/.test(p.phone.replace(/[\s-]/g, ''))) return showMessage('Enter a valid 10-digit mobile number.', false);
+  if (!/^\d{6}$/.test(p.pincode)) return showMessage('PIN code must be 6 digits.', false);
+  const matchedPfPin = pfPinMap.get(p.pincode);
+  if (!matchedPfPin) return showMessage('Only serviceable PIN codes (shown in the dropdown) are allowed for seller accounts.', false);
+  if (!p.city) { p.city = matchedPfPin.city; $('pfCity').value = matchedPfPin.city; }
+  $('pfBtn').disabled = true;
+  api.saveProfile(p).then(r => {
+    showMessage(r.message || (r.success ? 'Profile updated.' : 'Could not save.'), !!r.success);
+    if (r.success && r.profile) {
+      clearSellerFormDraft('profile');
+      profile = r.profile; seller.name = profile.name;
+      $('sellerLabel').textContent = seller.name; fillSeller(); fillProfile();
+      try { const u = JSON.parse(sessionStorage.getItem('readora_user')); u.name = profile.name; u.shopName = profile.shopName; sessionStorage.setItem('readora_user', JSON.stringify(u)); } catch (err) {}
+    }
+  }).catch(() => showMessage('Could not connect. Try again.', false))
+    .finally(() => { $('pfBtn').disabled = false; });
+}
+/* ---------- Original Price <-> Discount (%) <-> Selling Price ---------- */
+let _lastPriceDriver = 'selling';
+
+function fmtCleanNum(n, decimals) {
+  const factor = Math.pow(10, decimals);
+  const rounded = Math.round(n * factor) / factor;
+  return Number.isInteger(rounded) ? String(rounded) : String(rounded);
+}
+
+function updatePriceStatusNote() {
+  const origEl = $('originalPriceInput');
+  const sellEl = $('sellingPriceInput');
+  const discEl = $('discountPercentInput');
+  const note = $('priceStatusNote');
+  if (!origEl || !sellEl || !note) return;
+
+  const orig = parseFloat(origEl.value);
+  const sell = parseFloat(sellEl.value);
+  const disc = discEl ? parseFloat(discEl.value) : NaN;
+
+  if (isNaN(orig) && isNaN(sell)) {
+    note.className = 'price-status-note';
+    note.textContent = '';
+    return;
+  }
+  if (!isNaN(orig) && orig <= 0) {
+    note.className = 'price-status-note warn';
+    note.textContent = '⚠ Original Book Price must be greater than 0.';
+    return;
+  }
+  if (!isNaN(disc) && (disc < 0 || disc > 100)) {
+    note.className = 'price-status-note warn';
+    note.textContent = '⚠ Discount must be between 0% and 100%.';
+    return;
+  }
+  if (!isNaN(orig) && !isNaN(sell)) {
+    if (sell > orig) {
+      note.className = 'price-status-note warn';
+      note.textContent = '⚠ Selling Price (₹' + fmtCleanNum(sell, 2) + ') is higher than Original Book Price (₹' + fmtCleanNum(orig, 2) + '). Please check!';
+      return;
+    }
+    const saved = Math.max(0, orig - sell);
+    const pct = orig > 0 ? (saved / orig) * 100 : 0;
+    note.className = 'price-status-note ok';
+    note.textContent = pct > 0
+      ? ('✓ ' + fmtCleanNum(pct, 1) + '% OFF — Buyer saves ₹' + fmtCleanNum(saved, 2))
+      : 'No discount (0% OFF)';
+    return;
+  }
+  note.className = 'price-status-note';
+  note.textContent = '';
+}
+
+function syncDiscountFromPrices() {
+  const origEl = $('originalPriceInput');
+  const sellEl = $('sellingPriceInput');
+  const discEl = $('discountPercentInput');
+  if (!origEl || !sellEl || !discEl) return;
+  const orig = parseFloat(origEl.value);
+  const sell = parseFloat(sellEl.value);
+  if (!isNaN(orig) && orig > 0 && !isNaN(sell) && sell >= 0 && sell <= orig) {
+    discEl.value = fmtCleanNum(((orig - sell) / orig) * 100, 1);
+  } else {
+    discEl.value = '';
+  }
+  updatePriceStatusNote();
+}
+
+function onPriceChange(source) {
+  const origEl = $('originalPriceInput');
+  const sellEl = $('sellingPriceInput');
+  const discEl = $('discountPercentInput');
+  if (!origEl || !sellEl || !discEl) return;
+
+  const orig = parseFloat(origEl.value);
+  const sell = parseFloat(sellEl.value);
+  const disc = parseFloat(discEl.value);
+
+  if (source === 'discount') {
+    _lastPriceDriver = 'discount';
+    if (discEl.value.trim() === '') {
+      sellEl.value = '';
+    } else if (!isNaN(orig) && orig > 0 && !isNaN(disc) && disc >= 0 && disc <= 100) {
+      sellEl.value = fmtCleanNum(orig * (1 - disc / 100), 2);
+    }
+  } else if (source === 'selling') {
+    _lastPriceDriver = 'selling';
+    if (sellEl.value.trim() === '') {
+      discEl.value = '';
+    } else if (!isNaN(orig) && orig > 0 && !isNaN(sell) && sell >= 0 && sell <= orig) {
+      discEl.value = fmtCleanNum(((orig - sell) / orig) * 100, 1);
+    } else if (!isNaN(orig) && !isNaN(sell) && sell > orig) {
+      discEl.value = '';
+    }
+  } else if (source === 'original') {
+    if (!isNaN(orig) && orig > 0) {
+      if (_lastPriceDriver === 'discount' && discEl.value.trim() !== '' && !isNaN(disc) && disc >= 0 && disc <= 100) {
+        sellEl.value = fmtCleanNum(orig * (1 - disc / 100), 2);
+      } else if (sellEl.value.trim() !== '' && !isNaN(sell) && sell >= 0 && sell <= orig) {
+        discEl.value = fmtCleanNum(((orig - sell) / orig) * 100, 1);
+      } else if (discEl.value.trim() !== '' && !isNaN(disc) && disc >= 0 && disc <= 100) {
+        sellEl.value = fmtCleanNum(orig * (1 - disc / 100), 2);
+      } else if (!isNaN(sell) && sell > orig) {
+        discEl.value = '';
+      }
+    }
+  }
+  updatePriceStatusNote();
+}
+
+function resetForm() {
+  const keepToggle = $('keepLangPubToggle');
+  const shouldKeep = mode === 'add' && keepToggle && keepToggle.checked;
+  const savedLang = shouldKeep ? $('languageSelect').value : '';
+  const savedPubSearch = shouldKeep ? $('publisherSearch').value : '';
+  const savedPubVal = shouldKeep ? $('PublisherValue').value : '';
+  const savedCustomPub = shouldKeep && $('customPublisherInput') ? $('customPublisherInput').value : '';
+  const wasCustomPubOpen = shouldKeep && $('customPublisherWrap') && !$('customPublisherWrap').classList.contains('hidden');
+
+  $('bookForm').reset();
+  if (keepToggle) keepToggle.checked = shouldKeep;
+  clearImage();
+  if (shouldKeep && savedLang) {
+    $('languageSelect').value = savedLang;
+    handleLanguageChange(true);
+    $('publisherSearch').value = savedPubSearch;
+    $('PublisherValue').value = savedPubVal;
+    if (wasCustomPubOpen) {
+      toggleCustomPublisherBox(true, savedCustomPub);
+      $('PublisherValue').value = savedPubVal || savedCustomPub;
+    } else {
+      toggleCustomPublisherBox(false);
+    }
+  } else {
+    handleLanguageChange();
+  }
+  handleConditionChange();
+  $('wordCountDisplay').innerText = 0;
+  fillSeller();
+  hideDuplicateBanner();
+  if ($('discountPercentInput')) $('discountPercentInput').value = '';
+  if ($('stockQtyInput')) $('stockQtyInput').value = '1';
+  updatePriceStatusNote();
+  syncClearBtns();
+}
+
+/* ---------- My books (only this seller's sheet) ---------- */
+function updateOosBadge() {
+  const badge = $('oosBadge');
+  if (!badge || !Array.isArray(books)) return;
+  const oosCount = books.filter(b => Number(b.Stock ?? 1) <= 0).length;
+  badge.textContent = String(oosCount);
+  badge.classList.toggle('hidden', oosCount === 0);
+}
+
+function renderOosBooks() {
+  const wrap = $('oosList');
+  if (!wrap) return;
+  const oos = books.filter(b => Number(b.Stock ?? 1) <= 0);
+  const low = books.filter(b => {
+    const q = Number(b.Stock ?? 1);
+    return q > 0 && q <= 2;
+  });
+  wrap.innerHTML = '';
+
+  const buildRow = (b, isLow) => {
+    const row = document.createElement('div');
+    row.className = 'oos-row' + (isLow ? ' low-stock-row' : '');
+    const img = document.createElement('img');
+    if (b.Image) img.src = b.Image;
+    const info = document.createElement('div');
+    info.className = 'oos-info';
+    const t = document.createElement('b');
+    t.textContent = b['Book Title'] || '(no title)';
+    const curQ = Number(b.Stock ?? 0);
+    const s = document.createElement('small');
+    const metaLine = document.createElement('span');
+    metaLine.style.display = 'block';
+    metaLine.textContent = (b.Author || '') + ' · ' + (b.Condition || 'New');
+    const stockLine = document.createElement('span');
+    stockLine.style.cssText = 'display:block; margin-top:3px; font-weight:700; color:#b91c1c;';
+    stockLine.textContent = 'Current Stock: ' + curQ;
+    s.append(metaLine, stockLine);
+    info.append(t, s);
+
+    const box = document.createElement('div');
+    box.className = 'oos-refill-box';
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = '1';
+    inp.step = '1';
+    inp.value = /old/i.test(String(b.Condition || '')) ? '1' : '5';
+    inp.setAttribute('aria-label', 'New stock quantity');
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-sm';
+    btn.textContent = 'Refill';
+    btn.onclick = () => refillSellerBookStock(b, inp, btn);
+    box.append(inp, btn);
+
+    row.append(img, info, box);
+    return row;
+  };
+
+  if (!oos.length) {
+    const empty = document.createElement('div');
+    empty.style.cssText = 'padding:16px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-weight:600;text-align:center;';
+    empty.textContent = 'All your books are currently in stock!';
+    wrap.appendChild(empty);
+  } else {
+    oos.forEach(b => wrap.appendChild(buildRow(b, false)));
+  }
+
+
+}
+
+function refillSellerBookStock(bookObj, inputEl, btn) {
+  const newQty = parseInt(String(inputEl.value || '').trim(), 10);
+  if (isNaN(newQty) || newQty < 1) {
+    showMessage('Please enter a refill quantity of at least 1.', false);
+    return;
+  }
+  setButtonLoading(btn, 'Updating...');
+  api.refillStock(bookObj.BookId, newQty)
+    .then(r => {
+      if (r && (r.ok || r.success)) {
+        bookObj.Stock = newQty;
+        updateOosBadge();
+        renderOosBooks();
+        showMessage('Refilled "' + (bookObj['Book Title'] || bookObj.BookId) + '" to ' + newQty + ' in stock!', true);
+      } else {
+        showMessage((r && r.message) || 'Could not update stock.', false);
+      }
+    })
+    .catch(() => showMessage('Could not connect. Please try again.', false))
+    .finally(() => clearButtonLoading(btn));
+}
+
+function loadBooks() {
+  restoreBookFormHome();
+  if ($('bookList')) $('bookList').textContent = 'Loading your books...';
+  if ($('oosList')) $('oosList').textContent = 'Loading out-of-stock books...';
+  api.getMyBooks().then(d => {
+    if (d.ok) {
+      books = d.books || [];
+      updateOosBadge();
+      renderBooks();
+      renderOosBooks();
+    } else {
+      const msg = d.error || 'Could not load books.';
+      if ($('bookList')) $('bookList').textContent = msg;
+      if ($('oosList')) $('oosList').textContent = msg;
+    }
+  }).catch(() => {
+    if ($('bookList')) $('bookList').textContent = 'Could not load books.';
+    if ($('oosList')) $('oosList').textContent = 'Could not load books.';
+  });
+}
+let _activeEditBookId = null;
+function restoreBookFormHome() {
+  const formEl = $('bookForm');
+  const appEl = $('app');
+  if (formEl && appEl && formEl.parentElement !== appEl) {
+    appEl.appendChild(formEl);
+  }
+  if (formEl) formEl.classList.remove('inline-edit-form');
+  _activeEditBookId = null;
+  if (typeof setEditFieldLocks === 'function') setEditFieldLocks(false);
+  document.querySelectorAll('.book-row.editing-active').forEach(r => r.classList.remove('editing-active'));
+}
+
+function setEditFieldLocks(isEdit) {
+  if ($('editLockBanner')) $('editLockBanner').classList.toggle('hidden', !isEdit);
+  ['bookTitle', 'authorName', 'isbnField', 'categorySearch'].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.readOnly = false;
+    el.classList.remove('edit-locked');
+  });
+  ['customPublisherInput', 'publisherSearch'].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.readOnly = !!isEdit;
+    el.classList.toggle('edit-locked', !!isEdit);
+    el.style.pointerEvents = isEdit ? 'none' : '';
+    const wrap = el.closest('.form-group');
+    if (wrap) {
+      wrap.querySelectorAll('.input-clear-btn').forEach(btn => btn.classList.toggle('hidden', !!isEdit));
+    }
+  });
+  ['languageSelect', 'conditionSelect'].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.classList.toggle('edit-locked-select', !!isEdit);
+    el.tabIndex = isEdit ? -1 : 0;
+  });
+}
+
+function renderBooks() {
+  restoreBookFormHome();
+  if (mode === 'edit' && $('bookForm')) $('bookForm').classList.add('hidden');
+  const q = $('bookSearch').value.toLowerCase(), list = $('bookList'); list.innerHTML = '';
+  const shown = books.filter(b => (String(b['Book Title']) + ' ' + b.BookId + ' ' + b.Author).toLowerCase().includes(q));
+  if (!shown.length) { list.textContent = 'No books found.'; return; }
+  shown.forEach(b => {
+    const row = document.createElement('div'); row.className = 'book-row';
+    row.dataset.bookId = String(b.BookId || '');
+    const img = document.createElement('img'); if (b.Image) img.src = b.Image;
+    const info = document.createElement('div'); info.className = 'info';
+    const t = document.createElement('b'); t.textContent = b['Book Title'] || '(no title)';
+    const s = document.createElement('small'); s.textContent = (b.BookId || '') + ' · ' + (b.Author || '');
+    const stkVal = Math.max(0, Math.floor(Number(b.Stock ?? b.stock_qty ?? 1)));
+    const stkPill = document.createElement('span');
+    stkPill.className = 'stock-pill ' + (stkVal <= 0 ? 'out-of-stock' : (stkVal <= 2 ? 'low-stock' : 'in-stock'));
+    stkPill.textContent = stkVal <= 0 ? 'Out of Stock' : ('Stock: ' + stkVal);
+    info.append(t, s);
+    const btn = document.createElement('button'); btn.type = 'button';
+    btn.className = 'btn-sm' + (mode === 'delete' ? ' red' : '');
+    btn.textContent = mode === 'delete' ? 'Delete' : 'Edit';
+    btn.onclick = () => {
+      if (mode === 'delete') return deleteBook(b, btn);
+      if (_activeEditBookId === String(b.BookId || '') && !$('bookForm').classList.contains('hidden')) {
+        restoreBookFormHome();
+        $('bookForm').classList.add('hidden');
+        btn.textContent = 'Edit';
+        return;
+      }
+      editBook(b, row);
+    };
+    const rightActions = document.createElement('div'); rightActions.className = 'book-row-right'; rightActions.append(stkPill, btn); row.append(img, info, rightActions); list.appendChild(row);
+  });
+}
+function editBook(b, rowEl) {
+  const formEl = $('bookForm');
+  if (!rowEl && mode === 'edit' && b && b.BookId) {
+    const idStr = String(b.BookId);
+    rowEl = Array.from(document.querySelectorAll('#bookList .book-row')).find(r => r.dataset.bookId === idStr) || null;
+  }
+  document.querySelectorAll('.book-row.editing-active').forEach(r => {
+    r.classList.remove('editing-active');
+    const rb = r.querySelector('button');
+    if (rb && mode === 'edit') rb.textContent = 'Edit';
+  });
+  if (rowEl && mode === 'edit') {
+    rowEl.classList.add('editing-active');
+    const rb = rowEl.querySelector('button');
+    if (rb) rb.textContent = 'Close';
+    rowEl.insertAdjacentElement('afterend', formEl);
+    formEl.classList.add('inline-edit-form');
+    _activeEditBookId = String(b.BookId || '');
+  } else {
+    restoreBookFormHome();
+  }
+  formEl.classList.remove('hidden');
+  const f = $('bookForm');
+  [...f.elements].forEach(el => { if (el.name && b[el.name] !== undefined && el.type !== 'file') el.value = b[el.name]; });
+  fillSeller();
+  handleLanguageChange(true);
+  $('categorySearch').value = $('CategoryValue').value = b.Category || '';
+  const editLang = $('languageSelect').value;
+  const pubVal = String(b.Publishers || '').trim();
+  const stdPubs = (datasets[editLang] && datasets[editLang].publisher) || [];
+  if (pubVal && !stdPubs.some(p => p.toLowerCase() === pubVal.toLowerCase() && !isOtherPublisherLabel(p))) {
+    $('publisherSearch').value = editLang === 'Bengali' ? 'অন্যান্য' : 'Other';
+    toggleCustomPublisherBox(true, pubVal);
+    $('PublisherValue').value = pubVal;
+  } else {
+    toggleCustomPublisherBox(false);
+    $('publisherSearch').value = $('PublisherValue').value = pubVal;
+  }
+  try {
+    const raw = localStorage.getItem(sellerDraftKey('book'));
+    if (raw) {
+      const draft = JSON.parse(raw);
+      if (draft && draft.mode === 'edit' && String(draft.bookId || '') === String(b.BookId || '') && draft.fields) {
+        Object.entries(draft.fields).forEach(([k, v]) => {
+          const el = $(k) || f.elements[k];
+          if (el && el.type !== 'file' && !el.readOnly) {
+            if (el.type === 'checkbox') el.checked = !!v;
+            else el.value = v;
+          }
+        });
+      }
+    }
+  } catch (e) {}
+  handleConditionChange(); checkWordCount($('descriptionField')); checkLangFields(); syncDiscountFromPrices();
+  setEditFieldLocks(mode === 'edit');
+  (rowEl || f).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function deleteBook(b, button) {
+  showCustomConfirm('Delete "' + (b['Book Title'] || b.BookId) + '"? This cannot be undone.', 'Delete book?', 'Delete')
+    .then(confirmed => {
+      if (!confirmed) return;
+      setButtonLoading(button, 'Deleting...');
+      api.saveBook('delete', { BookId: b.BookId, 'Email Address': seller.email, Image: b.Image || '' })
+        .then(r => { showActionResult(r, 'Book deleted successfully.', 'Delete failed.'); if (r && r.ok) loadBooks(); })
+        .catch(() => showMessage('Error deleting book.', false))
+        .finally(() => clearButtonLoading(button));
+    });
+}
+
+/* ---------- 4-Table Smart Library (Author + Category Auto-Fill + pg_trgm Fuzzy/Typo Search) ---------- */
+const SB_LIB_URL = 'https://bxivghromqjuzrsatisk.supabase.co';
+const SB_LIB_KEY = 'sb_publishable_dxdXuhBao3X1D5n9PO_gqA_5Jr-ycXm';
+const wordLibrary = {
+  English: { book_title: [], author: [], publisher: [], category: [] },
+  Bengali: { book_title: [], author: [], publisher: [], category: [] }
+};
+const suggestActiveIdx = { book_title: -1, author: -1, publisher: -1, category: -1 };
+['English', 'Bengali'].forEach(lang => {
+  (datasets[lang].category || []).forEach(c => {
+    wordLibrary[lang].category.push({ name: c, author: '', genre: '', key: normalizeSearchKey(c) });
+  });
+});
+
+function normalizeSearchKey(s) {
+  const map = {
+    'ী':'ি', 'ূ':'ু', 'ণ':'ন', 'ষ':'স', 'শ':'স',
+    'ড়':'র', 'ঢ়':'র', 'য়':'য', 'ৎ':'ত', 'ঈ':'ই', 'ঊ':'উ'
+  };
+  return String(s || '')
+    .toLowerCase()
+    .replace(/[ঁ়]/g, '')
+    .replace(/[ীূণষশড়ঢ়য়ৎঈঊ]/g, ch => map[ch] || ch)
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function getDictTable(type, lang) {
+  if (type === 'book_title') return lang === 'Bengali' ? 'beng_books' : 'eng_books';
+  if (type === 'author') return lang === 'Bengali' ? 'beng_authors' : 'eng_authors';
+  return null;
+}
+
+function addWordLibEntry(type, lang, name, searchKey, genre, author) {
+  const cleanName = String(name || '').trim();
+  if (!cleanName || !wordLibrary[lang] || !wordLibrary[lang][type]) return;
+  const low = cleanName.toLowerCase();
+  const norm = normalizeSearchKey(cleanName);
+  const list = wordLibrary[lang][type];
+  const existing = list.find(x => x.name.toLowerCase() === low);
+  if (!existing) {
+    list.push({
+      name: cleanName,
+      author: String(author || '').trim(),
+      genre: String(genre || '').trim(),
+      key: (norm + ' ' + String(searchKey || '').toLowerCase()).trim()
+    });
+  } else {
+    if (genre && !existing.genre) existing.genre = String(genre).trim();
+    if (author && !existing.author) existing.author = String(author).trim();
+  }
+}
+
+async function loadWordLibraryFromDb() {
+  const preloads = [
+    { table: 'beng_books', type: 'book_title', lang: 'Bengali', cols: 'name,author,genre,search_key' },
+    { table: 'eng_books', type: 'book_title', lang: 'English', cols: 'name,author,genre,search_key' },
+    { table: 'beng_authors', type: 'author', lang: 'Bengali', cols: 'name,search_key' },
+    { table: 'eng_authors', type: 'author', lang: 'English', cols: 'name,search_key' }
+  ];
+  await Promise.all(preloads.map(async p => {
+    try {
+      const res = await fetch(
+        SB_LIB_URL + '/rest/v1/' + p.table + '?select=' + p.cols + '&order=name.asc&limit=500',
+        { headers: { apikey: SB_LIB_KEY }, cache: 'no-store' }
+      );
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          rows.forEach(r => {
+            addWordLibEntry(p.type, p.lang, r.name, r.search_key, r.genre, r.author);
+            if (p.type === 'book_title' && r.genre) addWordLibEntry('category', p.lang, r.genre, r.genre, '', '');
+          });
+        }
+      }
+    } catch (e) {}
+  }));
+
+  try {
+    const res2 = await fetch(
+      SB_LIB_URL + '/rest/v1/public_books?select=language,category,book_title,author,publishers&limit=2000',
+      { headers: { apikey: SB_LIB_KEY }, cache: 'no-store' }
+    );
+    if (res2.ok) {
+      const rows2 = await res2.json();
+      if (Array.isArray(rows2)) {
+        rows2.forEach(b => {
+          const lang = b.language === 'Bengali' ? 'Bengali' : 'English';
+          if (b.book_title) addWordLibEntry('book_title', lang, b.book_title, '', b.category || '', b.author || '');
+          if (b.author) addWordLibEntry('author', lang, b.author, '', '', '');
+          if (b.publishers && !isOtherPublisherLabel(b.publishers)) addWordLibEntry('publisher', lang, b.publishers, '', '', '');
+          if (b.category) addWordLibEntry('category', lang, b.category, b.category, '', '');
+        });
+      }
+    }
+  } catch (e) {}
+}
+loadWordLibraryFromDb();
+
+async function saveWordsToLibraryDb(lang, title, author, publisher, genre) {
+  if (!lang || !wordLibrary[lang]) return;
+  const defaultGenre = lang === 'Bengali' ? 'উপন্যাস' : 'Fiction';
+  const cleanGenre = String(genre || '').trim() || defaultGenre;
+  const cleanAuthor = String(author || '').trim();
+  const postToTable = async (table, payload) => {
+    try {
+      await fetch(SB_LIB_URL + '/rest/v1/' + table, {
+        method: 'POST',
+        headers: {
+          apikey: SB_LIB_KEY,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=ignore-duplicates,return=minimal'
+        },
+        body: JSON.stringify([payload])
+      });
+    } catch (e) {}
+  };
+
+  if (title) {
+    addWordLibEntry('book_title', lang, title, normalizeSearchKey(title), cleanGenre, cleanAuthor);
+    const tbl = getDictTable('book_title', lang);
+    if (tbl) await postToTable(tbl, { name: title, author: cleanAuthor, genre: cleanGenre, search_key: normalizeSearchKey(title) });
+  }
+  if (cleanAuthor) {
+    addWordLibEntry('author', lang, cleanAuthor, normalizeSearchKey(cleanAuthor), '', '');
+    const tbl = getDictTable('author', lang);
+    if (tbl) await postToTable(tbl, { name: cleanAuthor, search_key: normalizeSearchKey(cleanAuthor) });
+  }
+  if (publisher && !isOtherPublisherLabel(publisher)) {
+    addWordLibEntry('publisher', lang, publisher, normalizeSearchKey(publisher), '', '');
+  }
+  if (cleanGenre) {
+    addWordLibEntry('category', lang, cleanGenre, normalizeSearchKey(cleanGenre), '', '');
+    if (datasets[lang] && !datasets[lang].category.some(c => c.toLowerCase() === cleanGenre.toLowerCase())) {
+      datasets[lang].category.push(cleanGenre);
+    }
+  }
+}
+
+function getSuggestElements(type) {
+  if (type === 'book_title') return { input: $('bookTitle'), box: $('bookTitleSuggest') };
+  if (type === 'author') return { input: $('authorName'), box: $('authorNameSuggest') };
+  if (type === 'category') return { input: $('categorySearch'), box: $('categorySuggest') };
+  return { input: $('customPublisherInput'), box: $('customPublisherSuggest') };
+}
+
+function closeAllSuggestLists() {
+  document.querySelectorAll('.suggest-list').forEach(b => b.classList.remove('open'));
+  suggestActiveIdx.book_title = -1;
+  suggestActiveIdx.author = -1;
+  suggestActiveIdx.publisher = -1;
+  suggestActiveIdx.category = -1;
+}
+
+function escSuggestHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+const _suggestTimers = { book_title: null, author: null, publisher: null, category: null };
+const _suggestReqSeq = { book_title: 0, author: 0, publisher: 0, category: 0 };
+
+
+function syncClearBtns() {
+  document.querySelectorAll('.input-clear-btn[data-clear-for]').forEach(btn => {
+    const inp = $(btn.dataset.clearFor);
+    btn.classList.toggle('visible', !!(inp && inp.value.length > 0));
+  });
+}
+
+let _lastClearTs = 0;
+let _lastClearId = '';
+function handleClearBtnPress(ev, id) {
+  if (ev) {
+    ev.preventDefault();
+    ev.stopPropagation();
+  }
+  const now = Date.now();
+  if (_lastClearId === id && now - _lastClearTs < 350) return;
+  _lastClearId = id;
+  _lastClearTs = now;
+  clearInputField(id);
+}
+
+function clearInputField(id) {
+  const inp = $(id);
+  if (!inp) return;
+  inp.value = '';
+  if (id === 'categorySearch') {
+    $('CategoryValue').value = '';
+    setCategoryAutoNote('');
+  } else if (id === 'customPublisherInput') {
+    $('PublisherValue').value = '';
+  } else if (id === 'bookTitle') {
+    hideDuplicateBanner();
+  }
+  closeAllSuggestLists();
+  syncClearBtns();
+  checkLangFields();
+  saveSellerFormDrafts();
+  try { inp.focus(); } catch (e) {}
+}
+
+function setCategoryAutoNote(msg) {
+  const el = $('categoryAutoNote');
+  if (el) el.textContent = msg || '';
+}
+
+function onCategoryInput() {
+  const inp = $('categorySearch');
+  if (!inp) return;
+  $('CategoryValue').value = inp.value.trim();
+  setCategoryAutoNote('');
+  checkLangFields();
+  renderWordSuggestions('category', true);
+  saveSellerFormDrafts();
+}
+
+function applyAutoFillFromBook(lang, author, genre) {
+  if (author) {
+    $('authorName').value = author;
+  }
+  if (genre) {
+    $('CategoryValue').value = genre;
+    $('categorySearch').value = genre;
+    addWordLibEntry('category', lang, genre, genre, '', '');
+  }
+  setCategoryAutoNote('');
+}
+
+async function autoFetchCategoryForBook() {
+  const lang = $('languageSelect').value;
+  const title = $('bookTitle').value.trim();
+  if (!lang || !title) return;
+  const norm = normalizeSearchKey(title);
+  const local = (wordLibrary[lang] && wordLibrary[lang].book_title || []).find(
+    x => x.name.toLowerCase() === title.toLowerCase() || normalizeSearchKey(x.name) === norm
+  );
+  if (local && (local.genre || local.author)) {
+    applyAutoFillFromBook(lang, local.author, local.genre);
+    checkLangFields();
+    saveSellerFormDrafts();
+    return;
+  }
+  const tbl = getDictTable('book_title', lang);
+  if (!tbl) return;
+  try {
+    const url = SB_LIB_URL + '/rest/v1/' + tbl + '?select=name,author,genre&search_key=eq.' + encodeURIComponent(norm) + '&limit=1';
+    const res = await fetch(url, { headers: { apikey: SB_LIB_KEY }, cache: 'no-store' });
+    if (res.ok) {
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows[0]) {
+        const g = String(rows[0].genre || '').trim();
+        const a = String(rows[0].author || '').trim();
+        addWordLibEntry('book_title', lang, rows[0].name, norm, g, a);
+        applyAutoFillFromBook(lang, a, g);
+        checkLangFields();
+        saveSellerFormDrafts();
+      }
+    }
+  } catch (e) {}
+}
+
+function paintSuggestBox(type, lang, q, matches) {
+  const { box } = getSuggestElements(type);
+  if (!box) return;
+  const ql = q.toLowerCase();
+  box.innerHTML = '';
+  suggestActiveIdx[type] = -1;
+  if (!matches.length) {
+    box.classList.remove('open');
+    return;
+  }
+  matches.slice(0, 12).forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'suggest-item';
+    row.dataset.idx = String(idx);
+    row.dataset.name = item.name;
+    row.dataset.author = item.author || '';
+    row.dataset.genre = item.genre || '';
+
+    const labelWrap = document.createElement('span');
+    const pos = q ? item.name.toLowerCase().indexOf(ql) : -1;
+    labelWrap.innerHTML = pos >= 0
+      ? escSuggestHtml(item.name.slice(0, pos)) +
+        '<mark>' + escSuggestHtml(item.name.slice(pos, pos + q.length)) + '</mark>' +
+        escSuggestHtml(item.name.slice(pos + q.length))
+      : escSuggestHtml(item.name);
+    row.append(labelWrap);
+    row.onmousedown = ev => {
+      ev.preventDefault();
+      applyWordSuggestion(type, item.name, item.genre || '', item.author || '');
+    };
+    box.appendChild(row);
+  });
+  box.classList.add('open');
+}
+
+function getLocalMatches(type, lang, q) {
+  const ql = q.toLowerCase();
+  const qNorm = normalizeSearchKey(q);
+  const pool = (wordLibrary[lang] && wordLibrary[lang][type]) || [];
+  const starts = [], contains = [];
+  for (const item of pool) {
+    const nl = item.name.toLowerCase();
+    const k = item.key || normalizeSearchKey(item.name);
+    if (nl.startsWith(ql) || (qNorm && k.startsWith(qNorm))) starts.push(item);
+    else if (nl.includes(ql) || (qNorm && k.includes(qNorm))) contains.push(item);
+  }
+  return starts.concat(contains).slice(0, 12);
+}
+
+function renderWordSuggestions(type, allowEmpty) {
+  const { input, box } = getSuggestElements(type);
+  if (!input || !box) return;
+  const lang = $('languageSelect').value;
+  const q = input.value.trim();
+  if (!lang) {
+    clearTimeout(_suggestTimers[type]);
+    box.classList.remove('open');
+    box.innerHTML = '';
+    suggestActiveIdx[type] = -1;
+    if (type === 'category' && allowEmpty) showMessage('Please select a language first.', false);
+    return;
+  }
+  if (!q && !allowEmpty) {
+    clearTimeout(_suggestTimers[type]);
+    box.classList.remove('open');
+    box.innerHTML = '';
+    suggestActiveIdx[type] = -1;
+    return;
+  }
+
+  // 1. Instant local normalized matches
+  const localHits = q
+    ? getLocalMatches(type, lang, q)
+    : ((wordLibrary[lang] && wordLibrary[lang][type]) || []).slice(0, 15);
+  paintSuggestBox(type, lang, q, localHits);
+
+  // 2. Live debounced pg_trgm Fuzzy / Typo-Tolerant RPC query in Supabase
+  clearTimeout(_suggestTimers[type]);
+  const seq = ++_suggestReqSeq[type];
+  _suggestTimers[type] = setTimeout(async () => {
+    try {
+      const safeQ = q.replace(/[(),*]/g, ' ').trim();
+      if (type === 'publisher') {
+        if (!safeQ) return;
+        const pUrl = SB_LIB_URL + '/rest/v1/public_books?select=publishers&language=eq.' + encodeURIComponent(lang) +
+          '&publishers=ilike.' + encodeURIComponent('*' + safeQ + '*') + '&limit=20';
+        const res = await fetch(pUrl, { headers: { apikey: SB_LIB_KEY }, cache: 'no-store' });
+        if (res.ok && seq === _suggestReqSeq[type]) {
+          const rows = await res.json();
+          if (Array.isArray(rows)) {
+            rows.forEach(r => { if (r.publishers && !isOtherPublisherLabel(r.publishers)) addWordLibEntry('publisher', lang, r.publishers, r.publishers, '', ''); });
+          }
+        }
+        if (seq === _suggestReqSeq[type] && input.value.trim() === q) {
+          paintSuggestBox('publisher', lang, q, getLocalMatches('publisher', lang, q));
+        }
+        return;
+      }
+
+      // Call fuzzy RPC search_book_library (handles typos & Bengali spelling variants like পথের পাচালি -> পথের পাঁচালী)
+      const res = await fetch(SB_LIB_URL + '/rest/v1/rpc/search_book_library', {
+        method: 'POST',
+        headers: { apikey: SB_LIB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_type: type, p_lang: lang, p_query: safeQ, p_limit: 12 })
+      });
+      if (res.ok && seq === _suggestReqSeq[type]) {
+        const rows = await res.json();
+        if (Array.isArray(rows) && input.value.trim() === q) {
+          const merged = [];
+          const seen = new Set();
+          rows.forEach(r => {
+            const nm = String(r.name || '').trim();
+            if (!nm) return;
+            addWordLibEntry(type, lang, nm, normalizeSearchKey(nm), r.genre || '', r.author || '');
+            if (type === 'book_title' && r.genre) addWordLibEntry('category', lang, r.genre, r.genre, '', '');
+            const low = nm.toLowerCase();
+            if (!seen.has(low)) {
+              seen.add(low);
+              merged.push({ name: nm, author: r.author || '', genre: r.genre || '' });
+            }
+          });
+          // Merge any local-only built-in categories/matches not yet returned by RPC
+          const localExtra = q ? getLocalMatches(type, lang, q) : ((wordLibrary[lang] && wordLibrary[lang][type]) || []);
+          localExtra.forEach(it => {
+            const low = it.name.toLowerCase();
+            if (!seen.has(low)) {
+              seen.add(low);
+              merged.push(it);
+            }
+          });
+          paintSuggestBox(type, lang, q, merged);
+        }
+      }
+    } catch (e) {}
+  }, 160);
+}
+
+function applyWordSuggestion(type, value, genre, author) {
+  const { input, box } = getSuggestElements(type);
+  if (!input) return;
+  input.value = value;
+  if (type === 'publisher') {
+    $('PublisherValue').value = value;
+  } else if (type === 'category') {
+    $('CategoryValue').value = value;
+    setCategoryAutoNote('');
+  } else if (type === 'book_title') {
+    const lang = $('languageSelect').value;
+    applyAutoFillFromBook(lang, author, genre);
+    checkDuplicateListing();
+  }
+  if (box) box.classList.remove('open');
+  suggestActiveIdx[type] = -1;
+  checkLangFields();
+  saveSellerFormDrafts();
+}
+
+function handleSuggestKey(ev, type) {
+  const { box } = getSuggestElements(type);
+  if (!box || !box.classList.contains('open')) return;
+  const items = box.querySelectorAll('.suggest-item');
+  if (!items.length) return;
+  if (ev.key === 'ArrowDown') {
+    ev.preventDefault();
+    suggestActiveIdx[type] = (suggestActiveIdx[type] + 1) % items.length;
+    items.forEach((el, i) => el.classList.toggle('active', i === suggestActiveIdx[type]));
+    items[suggestActiveIdx[type]].scrollIntoView({ block: 'nearest' });
+  } else if (ev.key === 'ArrowUp') {
+    ev.preventDefault();
+    suggestActiveIdx[type] = suggestActiveIdx[type] <= 0 ? items.length - 1 : suggestActiveIdx[type] - 1;
+    items.forEach((el, i) => el.classList.toggle('active', i === suggestActiveIdx[type]));
+    items[suggestActiveIdx[type]].scrollIntoView({ block: 'nearest' });
+  } else if (ev.key === 'Enter' && suggestActiveIdx[type] >= 0) {
+    ev.preventDefault();
+    const row = items[suggestActiveIdx[type]];
+    if (row) applyWordSuggestion(type, row.dataset.name || row.querySelector('span').textContent, row.dataset.genre || '', row.dataset.author || '');
+  } else if (ev.key === 'Escape') {
+    box.classList.remove('open');
+    suggestActiveIdx[type] = -1;
+  }
+}
+
+
+/* ---------- Duplicate Listing Warning, Keep Language/Publisher & ISBN Barcode Scanner ---------- */
+let _matchedDupBook = null;
+
+function initKeepLangPubToggle() {
+  const cb = $('keepLangPubToggle');
+  if (!cb) return;
+  try { cb.checked = localStorage.getItem('readora_keep_lang_pub') === '1'; } catch (e) {}
+}
+
+function preloadMyBooksForDupCheck() {
+  if (!token || books.length) return;
+  api.getMyBooks().then(d => {
+    if (d && d.ok && Array.isArray(d.books)) {
+      books = d.books;
+      updateOosBadge();
+      checkDuplicateListing();
+    }
+  }).catch(() => {});
+}
+
+function hideDuplicateBanner() {
+  _matchedDupBook = null;
+  const b = $('dupBookBanner');
+  if (b) b.classList.add('hidden');
+}
+
+function checkDuplicateListing() {
+  if (mode !== 'add' || !Array.isArray(books) || !books.length) {
+    hideDuplicateBanner();
+    return;
+  }
+  const title = $('bookTitle') ? $('bookTitle').value.trim() : '';
+  const cond = ($('conditionSelect') ? $('conditionSelect').value : 'New').toLowerCase();
+  if (title.length < 2) { hideDuplicateBanner(); return; }
+  const normTitle = normalizeSearchKey(title);
+  const found = books.find(b => {
+    const bt = normalizeSearchKey(b['Book Title'] || '');
+    const bc = String(b.Condition || 'New').trim().toLowerCase();
+    return bt && bt === normTitle && bc === cond;
+  });
+  if (found) {
+    _matchedDupBook = found;
+    const txt = $('dupBookText');
+    if (txt) txt.textContent = 'You already listed "' + (found['Book Title'] || title) + '" (' + (found.Condition || 'New') + ')';
+    const banner = $('dupBookBanner');
+    if (banner) banner.classList.remove('hidden');
+  } else {
+    hideDuplicateBanner();
+  }
+}
+
+function openDuplicateForEdit() {
+  if (!_matchedDupBook) return;
+  const target = _matchedDupBook;
+  hideDuplicateBanner();
+  mode = 'edit';
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === 'edit'));
+  if ($('submitBtn')) $('submitBtn').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Changes';
+  editBook(target);
+}
+
+/* ---------- ISBN Barcode Scanner (Native BarcodeDetector + html5-qrcode fallback) & DB Auto-Fill ---------- */
+let _isbnStream = null;
+let _isbnRafId = null;
+let _isbnQrInstance = null;
+let _isbnScannerActive = false;
+
+function cleanIsbnStr(v) {
+  return String(v || '').replace(/[^0-9Xx]/g, '').toUpperCase();
+}
+
+async function lookupIsbnInDb(rawIsbn) {
+  const isbn = cleanIsbnStr(rawIsbn);
+  if (isbn.length !== 10 && isbn.length !== 13) return;
+  try {
+    const url = SB_LIB_URL + '/rest/v1/public_books?select=language,book_title,author,category,publishers,isbn&isbn=eq.' + encodeURIComponent(isbn) + '&limit=1';
+    const res = await fetch(url, { headers: { apikey: SB_LIB_KEY }, cache: 'no-store' });
+    if (!res.ok) return;
+    const rows = await res.json();
+    if (!Array.isArray(rows) || !rows[0]) return;
+    const b = rows[0];
+    const lang = b.language === 'Bengali' ? 'Bengali' : 'English';
+    if (!$('languageSelect').value) {
+      $('languageSelect').value = lang;
+      handleLanguageChange(true);
+    }
+    if (b.publishers && !$('PublisherValue').value) {
+      const curLang = $('languageSelect').value || lang;
+      const stdPubs = (datasets[curLang] && datasets[curLang].publisher) || [];
+      if (stdPubs.some(p => p.toLowerCase() === String(b.publishers).toLowerCase() && !isOtherPublisherLabel(p))) {
+        toggleCustomPublisherBox(false);
+        $('publisherSearch').value = $('PublisherValue').value = b.publishers;
+      } else {
+        $('publisherSearch').value = curLang === 'Bengali' ? 'অন্যান্য' : 'Other';
+        toggleCustomPublisherBox(true, b.publishers);
+        $('PublisherValue').value = b.publishers;
+      }
+    }
+    if (b.book_title && !$('bookTitle').value.trim()) $('bookTitle').value = b.book_title;
+    if (b.author && !$('authorName').value.trim()) $('authorName').value = b.author;
+    if (b.category && !$('CategoryValue').value) {
+      $('CategoryValue').value = b.category;
+      $('categorySearch').value = b.category;
+    }
+    syncClearBtns();
+    checkLangFields();
+    checkDuplicateListing();
+    saveSellerFormDrafts();
+  } catch (e) {}
+}
+
+function onIsbnScanned(code) {
+  const isbn = cleanIsbnStr(code);
+  if (isbn.length !== 10 && isbn.length !== 13) return false;
+  closeIsbnScanner();
+  if ($('isbnField')) $('isbnField').value = isbn;
+  syncClearBtns();
+  saveSellerFormDrafts();
+  lookupIsbnInDb(isbn);
+  return true;
+}
+
+function loadHtml5QrScript() {
+  return new Promise((resolve, reject) => {
+    if (window.Html5Qrcode) return resolve();
+    const s = document.createElement('script');
+    s.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('Could not load barcode scanner library.'));
+    document.head.appendChild(s);
+  });
+}
+
+function getCameraBlockedMessage() {
+  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.matchMedia('(max-width: 768px)').matches;
+  return 'Camera access was blocked or unavailable. Please allow camera permission in your browser.'
+    + (isMobile
+      ? '\nTap the three dots ⋮ in the top-right corner -> Settings -> Site settings -> Find Camera -> Allow'
+      : '\nClick the lock / site-settings icon in the address bar -> Site settings -> Camera -> Allow');
+}
+
+function showIsbnCameraBlocked() {
+  const video = $('isbnScanVideo');
+  const qrDiv = $('isbnQrFallback');
+  const guide = $('isbnGuideLine');
+  const errBox = $('isbnCamError');
+  const statusEl = $('isbnScanStatus');
+  const msg = getCameraBlockedMessage();
+  if (video) video.classList.add('hidden');
+  if (qrDiv) { qrDiv.classList.add('hidden'); qrDiv.innerHTML = ''; }
+  if (guide) guide.classList.add('hidden');
+  if (errBox) {
+    errBox.innerHTML = '<i class="fa-solid fa-video-slash" aria-hidden="true"></i>';
+    errBox.appendChild(document.createTextNode(msg));
+    errBox.classList.remove('hidden');
+  }
+  if (statusEl) statusEl.textContent = 'Or close this window and type the ISBN manually.';
+  showMessage(msg, false);
+}
+
+async function openIsbnScanner() {
+  const modal = $('isbnScannerModal');
+  const video = $('isbnScanVideo');
+  const qrDiv = $('isbnQrFallback');
+  const statusEl = $('isbnScanStatus');
+  const guide = $('isbnGuideLine');
+  const errBox = $('isbnCamError');
+  if (!modal || !video) return;
+
+  modal.classList.remove('hidden');
+  if (errBox) errBox.classList.add('hidden');
+  _isbnScannerActive = true;
+  if (statusEl) statusEl.textContent = 'Starting camera...';
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showIsbnCameraBlocked();
+    return;
+  }
+
+  // Prefer native BarcodeDetector (fast & zero extra download on Android/Desktop Chrome)
+  if ('BarcodeDetector' in window) {
+    try {
+      video.classList.remove('hidden');
+      if (qrDiv) qrDiv.classList.add('hidden');
+      if (guide) guide.classList.remove('hidden');
+      const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'code_128'] });
+      _isbnStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+      video.srcObject = _isbnStream;
+      await video.play();
+      if (statusEl) statusEl.textContent = 'Hold the back-cover ISBN barcode across the red line...';
+
+      const scanLoop = async () => {
+        if (!_isbnScannerActive) return;
+        try {
+          if (video.readyState >= 2) {
+            const codes = await detector.detect(video);
+            for (const c of codes) {
+              if (c.rawValue && onIsbnScanned(c.rawValue)) return;
+            }
+          }
+        } catch (e) {}
+        _isbnRafId = requestAnimationFrame(scanLoop);
+      };
+      _isbnRafId = requestAnimationFrame(scanLoop);
+      return;
+    } catch (e) {
+      const name = String((e && e.name) || '');
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'NotFoundError' || name === 'NotReadableError') {
+        closeIsbnScanner(true);
+        showIsbnCameraBlocked();
+        return;
+      }
+      // Fall through to html5-qrcode fallback if BarcodeDetector itself is unsupported
+      closeIsbnScanner(true);
+      _isbnScannerActive = true;
+    }
+  }
+
+  // Fallback for iOS Safari / Firefox: lazy-load html5-qrcode
+  try {
+    video.classList.add('hidden');
+    if (guide) guide.classList.add('hidden');
+    if (qrDiv) { qrDiv.classList.remove('hidden'); qrDiv.innerHTML = ''; }
+    if (statusEl) statusEl.textContent = 'Loading barcode scanner...';
+    await loadHtml5QrScript();
+    if (!_isbnScannerActive) return;
+    _isbnQrInstance = new Html5Qrcode('isbnQrFallback');
+    await _isbnQrInstance.start(
+      { facingMode: 'environment' },
+      {
+        fps: 10,
+        aspectRatio: 1.5,
+        qrbox: (vw, vh) => ({
+          width: Math.max(180, Math.min(280, Math.floor(vw * 0.78))),
+          height: Math.max(80, Math.min(120, Math.floor(vh * 0.42)))
+        })
+      },
+      decodedText => { onIsbnScanned(decodedText); },
+      () => {}
+    );
+    if (statusEl) statusEl.textContent = 'Align the back-cover ISBN barcode inside the box...';
+  } catch (err) {
+    closeIsbnScanner(true);
+    showIsbnCameraBlocked();
+  }
+}
+
+function closeIsbnScanner(keepModalOpen) {
+  _isbnScannerActive = false;
+  if (_isbnRafId) { cancelAnimationFrame(_isbnRafId); _isbnRafId = null; }
+  if (_isbnStream) {
+    _isbnStream.getTracks().forEach(t => t.stop());
+    _isbnStream = null;
+  }
+  const video = $('isbnScanVideo');
+  if (video) video.srcObject = null;
+  if (_isbnQrInstance) {
+    const inst = _isbnQrInstance;
+    _isbnQrInstance = null;
+    try { inst.stop().then(() => inst.clear()).catch(() => {}); } catch (e) {}
+  }
+  if (!keepModalOpen && $('isbnScannerModal')) {
+    $('isbnScannerModal').classList.add('hidden');
+  }
+}
+
+/* ---------- Publishers "Other" / "অন্যান্য" Custom Input ---------- */
+function isOtherPublisherLabel(val) {
+  const v = String(val || '').trim().toLowerCase();
+  return v === 'other' || v === 'অন্যান্য';
+}
+
+function toggleCustomPublisherBox(show, presetVal) {
+  const wrap = $('customPublisherWrap');
+  const inp = $('customPublisherInput');
+  if (!wrap || !inp) return;
+  wrap.classList.toggle('hidden', !show);
+  if (show) {
+    if (presetVal !== undefined) inp.value = presetVal;
+    $('PublisherValue').value = inp.value.trim();
+    const lang = $('languageSelect').value;
+    if (placeholders[lang] && placeholders[lang].customPublisherInput) {
+      inp.placeholder = placeholders[lang].customPublisherInput;
+    }
+    setTimeout(() => inp.focus(), 40);
+  } else {
+    inp.value = '';
+    if ($('customPublisherInput-err')) $('customPublisherInput-err').textContent = '';
+    if ($('customPublisherSuggest')) $('customPublisherSuggest').classList.remove('open');
+  }
+}
+
+function onCustomPublisherInput() {
+  const inp = $('customPublisherInput');
+  if (!inp) return;
+  $('PublisherValue').value = inp.value.trim();
+  checkLangFields();
+  renderWordSuggestions('publisher');
+}
+
+/* ---------- Language + dropdowns ---------- */
+function handleLanguageChange(keep) {
+  const lang = $('languageSelect').value;
+  if (!keep) {
+    ['categorySearch','CategoryValue','publisherSearch','PublisherValue'].forEach(i => $(i).value = '');
+    setCategoryAutoNote('');
+    toggleCustomPublisherBox(false);
+  }
+  const p = placeholders[lang];
+  if (p) Object.keys(p).forEach(id => { if ($(id)) $(id).placeholder = p[id]; });
+  closeAllSuggestLists();
+  checkLangFields();
+}
+function toggleDropdown(type) {
+  if (mode === 'edit') return;
+  const dd = $(type + 'Dropdown');
+  const isOpen = dd.style.display === 'block';
+  document.querySelectorAll('.dropdown-list').forEach(d => d.style.display = 'none');
+  if (!isOpen) renderDropdown(type, false);
+}
+function renderDropdown(type, typing) {
+  const lang = $('languageSelect').value, dd = $(type + 'Dropdown');
+  if (!lang) { dd.style.display = 'none'; showMessage('Please select a language first.', false); return; }
+  if (typing) $(type[0].toUpperCase() + type.slice(1) + 'Value').value = '';   // must pick from list
+  const q = $(type + 'Search').value.toLowerCase();
+  let baseList = (datasets[lang] && datasets[lang][type]) ? [...datasets[lang][type]] : [];
+  if (type === 'category' && wordLibrary[lang] && Array.isArray(wordLibrary[lang].category)) {
+    const seen = new Set(baseList.map(x => x.toLowerCase()));
+    wordLibrary[lang].category.forEach(x => {
+      if (x && x.name && !seen.has(x.name.toLowerCase())) {
+        seen.add(x.name.toLowerCase());
+        baseList.push(x.name);
+      }
+    });
+  }
+  const items = baseList.filter(i => !typing || i.toLowerCase().includes(q));
+  dd.innerHTML = '';
+  items.forEach(item => {
+    const d = document.createElement('div'); d.className = 'dropdown-item'; d.textContent = item;
+    d.onmousedown = () => {
+      $(type + 'Search').value = item;
+      dd.style.display = 'none';
+      if (type === 'publisher' && isOtherPublisherLabel(item)) {
+        $('PublisherValue').value = '';
+        toggleCustomPublisherBox(true, '');
+      } else {
+        if (type === 'publisher') toggleCustomPublisherBox(false);
+        $(type[0].toUpperCase() + type.slice(1) + 'Value').value = item;
+      }
+      saveSellerFormDrafts();
+    };
+    dd.appendChild(d);
+  });
+  dd.style.display = items.length ? 'block' : 'none';
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.form-group')) {
+    document.querySelectorAll('.dropdown-list').forEach(d => d.style.display = 'none');
+    closeAllSuggestLists();
+  }
+});
+
+/* ---------- Language validation ---------- */
+const BN = /[\u0980-\u09FF]/, LAT = /[A-Za-z]/;
+function langError(v, lang) {
+  if (!v.trim() || !lang) return '';
+  if (lang === 'Bengali') return (LAT.test(v) || !BN.test(v)) ? 'Language is Bengali: please write this in Bengali only (বাংলায় লিখুন).' : '';
+  return BN.test(v) ? 'Language is English: please write this in English only.' : '';
+}
+function checkLangFields() {
+  if (typeof syncClearBtns === 'function') syncClearBtns();
+  const lang = $('languageSelect').value; let ok = true;
+  document.querySelectorAll('.lang-field').forEach(el => {
+    if (el.closest('.hidden')) {
+      if ($(el.id + '-err')) $(el.id + '-err').textContent = '';
+      return;
+    }
+    const err = langError(el.value, lang);
+    if ($(el.id + '-err')) $(el.id + '-err').textContent = err;
+    if (err) ok = false;
+  });
+  return ok;
+}
+function checkWordCount(t) {
+  const w = t.value.trim().split(/\s+/).filter(Boolean);
+  if (w.length > 150) { alert('Description cannot exceed 150 words!'); t.value = w.slice(0, 150).join(' '); $('wordCountDisplay').innerText = 150; }
+  else $('wordCountDisplay').innerText = w.length;
+}
+
+/* ---------- Image: camera / gallery ---------- */
+async function openLiveCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $('camInput').click();
+    return;
+  }
+  try {
+    closeLiveCamera(true);
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: camFacing } },
+      audio: false
+    });
+    const video = $('liveCamVideo');
+    video.srcObject = camStream;
+    $('cameraModal').classList.remove('hidden');
+  } catch (err) {
+    showMessage(getCameraBlockedMessage(), false);
+  }
+}
+
+function switchCameraFacing() {
+  camFacing = camFacing === 'environment' ? 'user' : 'environment';
+  openLiveCamera();
+}
+
+function snapLivePhoto() {
+  const video = $('liveCamVideo');
+  if (!video || !video.videoWidth) return;
+  compressImageCanvas(video, video.videoWidth, video.videoHeight, 'camera_' + Date.now() + '.jpg', 0, 'camera');
+  closeLiveCamera();
+}
+
+function closeLiveCamera(keepModal) {
+  if (camStream) {
+    camStream.getTracks().forEach(t => t.stop());
+    camStream = null;
+  }
+  const video = $('liveCamVideo');
+  if (video) video.srcObject = null;
+  if (!keepModal) $('cameraModal').classList.add('hidden');
+}
+
+function handleConditionChange() {
+  const isOld = $('conditionSelect') && $('conditionSelect').value === 'Old';
+  const statusEl = $('statusSelect');
+  if (statusEl) {
+    [...statusEl.options].forEach(opt => {
+      const hideOpt = isOld && opt.value !== 'None';
+      opt.hidden = hideOpt;
+      opt.disabled = hideOpt;
+    });
+    if (isOld) statusEl.value = 'None';
+  }
+  if ($('imageUrlWrap')) $('imageUrlWrap').classList.toggle('hidden', isOld);
+  $('galBtn').classList.toggle('hidden', isOld);
+  $('oldBookPhotoNotice').classList.toggle('hidden', !isOld);
+  if (isOld) {
+    $('imageUrl').value = '';
+    if (selectedImage && selectedImageSource === 'gallery') clearImage();
+  }
+}
+
+function formatBytesShort(bytes) {
+  if (!bytes || bytes <= 0) return '0 KB';
+  if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+}
+
+function compressImageCanvas(sourceEl, srcW, srcH, fileName, origBytes, source) {
+  const maxDim = 800;
+  const s = Math.min(1, maxDim / Math.max(srcW, srcH));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(srcW * s));
+  c.height = Math.max(1, Math.round(srcH * s));
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(sourceEl, 0, 0, c.width, c.height);
+
+  // Prefer WebP (with JPEG fallback) targeting <= 90 KB for fast Drive uploads & storefront loads
+  let outMime = 'image/webp';
+  let testUrl = c.toDataURL('image/webp', 0.8);
+  if (!testUrl || !testUrl.startsWith('data:image/webp')) {
+    outMime = 'image/jpeg';
+  }
+  const outExt = outMime === 'image/webp' ? '.webp' : '.jpg';
+  const targetBytes = 90 * 1024;
+  let quality = 0.80;
+  let dataUrl = c.toDataURL(outMime, quality);
+  let headerLen = dataUrl.indexOf(',') + 1;
+  let estBytes = Math.round((dataUrl.length - headerLen) * 0.75);
+  while (estBytes > targetBytes && quality > 0.42) {
+    quality = Math.max(0.42, +(quality - 0.08).toFixed(2));
+    dataUrl = c.toDataURL(outMime, quality);
+    headerLen = dataUrl.indexOf(',') + 1;
+    estBytes = Math.round((dataUrl.length - headerLen) * 0.75);
+  }
+
+  selectedImageSource = source || 'camera';
+  selectedImage = {
+    name: String(fileName || ('photo_' + Date.now())).replace(/\.\w+$/, '') + outExt,
+    mime: outMime,
+    data: dataUrl.split(',')[1]
+  };
+  $('imgPreview').src = dataUrl;
+  $('imgPreview').classList.remove('hidden');
+  $('imgRemove').classList.remove('hidden');
+  $('imageUrl').value = '';
+  $('imageUrl').disabled = true;
+
+
+}
+
+function pickImage(input, source) {
+  const f = input.files[0]; input.value = '';
+  if (!f) return;
+  if (!f.type.startsWith('image/')) { showMessage('Please choose an image file.', false); return; }
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    compressImageCanvas(img, img.naturalWidth || img.width, img.naturalHeight || img.height, f.name, f.size, source || 'gallery');
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    showMessage('Could not read this image file. Please try another photo.', false);
+  };
+  img.src = url;
+}
+function clearImage() {
+  closeLiveCamera();
+  selectedImage = null;
+  selectedImageSource = null;
+  $('imgPreview').classList.add('hidden'); $('imgRemove').classList.add('hidden');
+  $('imageUrl').disabled = false;
+}
+
+/* ---------- Auto Title Case (first letter of each word capital) ---------- */
+function formatTitleCaseInput(str) {
+  return String(str || '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/(^|\s)([a-z])/g, function(_, sep, ch) {
+      return sep + ch.toUpperCase();
+    });
+}
+
+/* ---------- Seller Account Deletion Request ---------- */
+const SELLER_PROXY_URL = (typeof location !== 'undefined' && ((location.hostname && location.hostname.includes('netlify')) || (location.port === '8888' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1'))))
+  ? '/.netlify/functions/supabase-proxy'
+  : 'https://readora-onlinebookstore.netlify.app/.netlify/functions/supabase-proxy';
+
+function showDelModalMsg(text, ok) {
+  const el = $('delModalMsg');
+  if (!el) return showMessage(text, ok);
+  el.textContent = text;
+  el.className = 'del-modal-msg ' + (ok ? 'ok' : 'err');
+}
+
+function clearDelModalMsg() {
+  const el = $('delModalMsg');
+  if (el) { el.textContent = ''; el.className = 'del-modal-msg hidden'; }
+}
+
+async function sellerProxyPost(action, payload = {}) {
+  const res = await fetch(SELLER_PROXY_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, token, ...payload })
+  });
+  const txt = await res.text();
+  let data = null;
+  try { data = txt ? JSON.parse(txt) : null; } catch (_) {}
+  if (!data) {
+    throw new Error('Server returned HTTP ' + res.status + ' (invalid response).');
+  }
+  return data;
+}
+
+function renderDeletionRequestStatus(req) {
+  const wrap = $('delReqActionWrap');
+  if (!wrap) return;
+  if (req && req.status === 'pending') {
+    wrap.innerHTML = '<span class="del-pending-badge"><i class="fa-solid fa-clock"></i> Deletion Requested (2 working days)</span>';
+  } else {
+    wrap.innerHTML = '<button type="button" class="btn-danger-outline" id="btnOpenDelModal" onclick="openDeleteAccountModal()"><i class="fa-solid fa-user-slash"></i> Request Account Deletion</button>';
+  }
+}
+
+async function checkMyDeletionRequest() {
+  try {
+    const r = await sellerProxyPost('getMyDeletionRequest');
+    if (r && r.ok) renderDeletionRequestStatus(r.request);
+  } catch (_) {}
+}
+
+function openDeleteAccountModal() {
+  const modal = $('deleteAccountModal');
+  if (!modal) return;
+  if ($('delAccountReason')) $('delAccountReason').value = '';
+  if ($('delAccountConfirmChk')) $('delAccountConfirmChk').checked = false;
+  clearDelModalMsg();
+  modal.classList.remove('hidden');
+}
+
+function closeDeleteAccountModal() {
+  const modal = $('deleteAccountModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+async function submitDeleteAccountRequest() {
+  clearDelModalMsg();
+  const chk = $('delAccountConfirmChk');
+  const reasonEl = $('delAccountReason');
+  if (!chk || !chk.checked) {
+    return showDelModalMsg('Please check the confirmation box first.', false);
+  }
+  const btn = $('btnConfirmDelReq');
+  setButtonLoading(btn, 'Sending...');
+  try {
+    const r = await sellerProxyPost('requestAccountDeletion', {
+      reason: reasonEl ? reasonEl.value.trim() : '',
+      sellerName: (typeof profile !== 'undefined' && profile.name) || '',
+      shopName: (typeof profile !== 'undefined' && profile.shopName) || '',
+      sellerCode: (typeof profile !== 'undefined' && profile.sellerCode) || ''
+    });
+    if (r && r.ok) {
+      renderDeletionRequestStatus({ status: 'pending' });
+      showDelModalMsg(r.message || 'Account deletion request submitted. Admin will process it within 2 working days.', true);
+      showMessage(r.message || 'Account deletion request submitted. Admin will process it within 2 working days.', true);
+      setTimeout(closeDeleteAccountModal, 1800);
+    } else {
+      showDelModalMsg((r && r.message) || 'Could not submit request. Please try again.', false);
+    }
+  } catch (e) {
+    const errMsg = (e && e.message) ? e.message : 'Network error submitting request. Please try again.';
+    showDelModalMsg(errMsg, false);
+  } finally {
+    clearButtonLoading(btn);
+  }
+}
+
+/* ---------- Submit (add / edit) ---------- */
+function handleFormSubmit(event) {
+  event.preventDefault();
+  const form = $('bookForm');
+  if (!$('languageSelect').value) return showMessage('Please select a language.', false);
+  if (!$('CategoryValue').value && $('categorySearch').value.trim()) $('CategoryValue').value = $('categorySearch').value.trim();
+  if (!$('CategoryValue').value) return showMessage('Please select a category from the dropdown.', false);
+  if (isOtherPublisherLabel($('publisherSearch').value)) {
+    const customPub = ($('customPublisherInput') ? $('customPublisherInput').value : '').trim();
+    if (!customPub) return showMessage('Please enter the publisher name.', false);
+    $('PublisherValue').value = customPub;
+  }
+  if (!$('PublisherValue').value) return showMessage('Please select a publisher from the dropdown.', false);
+  if (!$('bookTitle').value.trim() || !$('authorName').value.trim()) return showMessage('Book title and author are required.', false);
+  if (form.elements['Old Price'].value.trim() === '' || form.elements['New Price'].value.trim() === '') return showMessage('Original Book Price and Selling Price are required.', false);
+  const origPriceNum = parseFloat(form.elements['Old Price'].value);
+  const sellPriceNum = parseFloat(form.elements['New Price'].value);
+  if (isNaN(origPriceNum) || origPriceNum <= 0 || isNaN(sellPriceNum) || sellPriceNum < 0) return showMessage('Please enter valid prices.', false);
+  if (sellPriceNum > origPriceNum) return showMessage('Selling Price cannot be higher than Original Book Price.', false);
+  if (!selectedImage && !$('imageUrl').value.trim()) return showMessage('Book image is required.', false);
+  if (!$('descriptionField').value.trim()) return showMessage('Description is required.', false);
+  if (!checkLangFields()) return showMessage('Book title, author and description must be written in ' + $('languageSelect').value + ' only.', false);
+
+  $('bookTitle').value = formatTitleCaseInput($('bookTitle').value);
+  $('authorName').value = formatTitleCaseInput($('authorName').value);
+  const data = {};
+  new FormData(form).forEach((v, k) => data[k] = v);
+  if (selectedImage) { data.imageBase64 = selectedImage.data; data.imageMime = selectedImage.mime; data.imageName = selectedImage.name; } // provisional names
+  const submitButton = $('submitBtn');
+  const actionLabel = mode === 'edit' ? 'Saving...' : 'Adding...';
+  setButtonLoading(submitButton, actionLabel);
+  api.saveBook(mode === 'edit' ? 'edit' : 'add', data)
+    .then(r => {
+      showActionResult(r, mode === 'edit' ? 'Book updated successfully.' : 'Book added successfully.', 'Book save failed.');
+      if (r && (r.ok === true || r.success === true)) {
+        saveWordsToLibraryDb($('languageSelect').value, $('bookTitle').value.trim(), $('authorName').value.trim(), $('PublisherValue').value.trim(), $('CategoryValue').value.trim());
+        clearSellerFormDraft('book');
+        resetForm();
+        if (mode === 'edit') { restoreBookFormHome(); $('bookForm').classList.add('hidden'); loadBooks(); }
+        else if (mode === 'add') loadBooks();
+      }
+    })
+    .catch(error => showMessage((error && error.message) || 'Error submitting form. Check your connection and Apps Script deployment.', false))
+    .finally(() => clearButtonLoading(submitButton));
+}
+</script>
+</body>
+</html>

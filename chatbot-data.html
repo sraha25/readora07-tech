@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Readora Chatbot Data</title>
+</head>
+<body>
+<!--
+  HOW TO EDIT THIS FILE (no coding needed):
+  - Each question/answer is one <div class="qa-item" id="...">.
+  - The id must be unique and use only letters, numbers and hyphens.
+  - data-main="true" means the question appears in the chatbot's main menu.
+  - qa-question = button text shown to visitor.
+  - qa-answer = reply shown after clicking.
+  - qa-related data-related="id1,id2" = follow-up question IDs.
+-->
+<div id="readora-faq-data">
+
+    <div class="qa-item" id="place-order" data-main="true">
+        <div class="qa-question">How do I place an order? </div>
+        <div class="qa-answer">Add books to your cart, then check out and send us the order message on your preferred chat app.</div>
+        <div class="qa-related" data-related="payment-methods,delivery-time,coupons-offers,cart-help"></div>
+    </div>
+
+    <div class="qa-item" id="find-book" data-main="true">
+        <div class="qa-question">How can I find a book? </div>
+        <div class="qa-answer">Search by title or author, or browse Categories. Use the filters to narrow books by language and condition.</div>
+        <div class="qa-related" data-related="bengali-books,new-arrivals,compare-shops,request-book"></div>
+    </div>
+
+    <div class="qa-item" id="payment-methods" data-main="false">
+        <div class="qa-question">What payment methods do you accept? </div>
+        <div class="qa-answer">We’ll confirm the available payment options when you place your order.</div>
+        <div class="qa-related" data-related="coupons-offers"></div>
+    </div>
+
+    <div class="qa-item" id="coupons-offers" data-main="true">
+        <div class="qa-question">Are there any discount codes or special offers? </div>
+        <div class="qa-answer">Use code <b>READORA10</b> for 10% off. Orders of ₹599 or more get free delivery.</div>
+        <div class="qa-related" data-related="coupon-apply,place-order,delivery-time,free-delivery"></div>
+    </div>
+
+    <div class="qa-item" id="coupon-apply" data-main="false">
+        <div class="qa-question">How do I apply the READORA10 coupon?</div>
+        <div class="qa-answer">Enter <b>READORA10</b> in the coupon box at checkout, then tap Apply.</div>
+        <div class="qa-related" data-related="coupons-offers,place-order"></div>
+    </div>
+
+    <div class="qa-item" id="free-delivery" data-main="false">
+        <div class="qa-question">How do I qualify for Free Delivery? </div>
+        <div class="qa-answer">Free delivery is automatic on orders of ₹599 or more.</div>
+        <div class="qa-related" data-related="coupons-offers,place-order"></div>
+    </div>
+
+    <div class="qa-item" id="delivery-time" data-main="false">
+        <div class="qa-question">How long does delivery take? </div>
+        <div class="qa-answer">We’ll confirm the delivery date in the order chat. Delivery is free on orders of ₹599 or more.</div>
+        <div class="qa-related" data-related="track-order"></div>
+    </div>
+
+    <div class="qa-item" id="track-order" data-main="true">
+        <div class="qa-question">How can I track my order? </div>
+        <div class="qa-answer">Message us on WhatsApp with your order details and we’ll help check its status.</div>
+        <div class="qa-related" data-related="contact-us"></div>
+    </div>
+
+    <div class="qa-item" id="new-arrivals" data-main="false">
+        <div class="qa-question">Where can I find recently added books? </div>
+        <div class="qa-answer">Open New Books in the menu to browse recent arrivals.</div>
+        <div class="qa-related" data-related="find-book,bengali-books"></div>
+    </div>
+
+    <div class="qa-item" id="compare-shops" data-main="false">
+        <div class="qa-question">Can I compare the same book from different shops? </div>
+        <div class="qa-answer">Tap “Available from X shops” on a book to compare prices and choose a shop.</div>
+        <div class="qa-related" data-related="place-order,coupons-offers"></div>
+    </div>
+
+    <div class="qa-item" id="cart-help" data-main="false">
+        <div class="qa-question">How do I change or remove a book in my cart? </div>
+        <div class="qa-answer">On the checkout page, use + or − to change quantity, or tap the bin to remove a book.</div>
+        <div class="qa-related" data-related="place-order,coupons-offers"></div>
+    </div>
+
+    <div class="qa-item" id="exercise-copies" data-main="true">
+        <div class="qa-question">Do you sell exercise notebooks and school supplies? </div>
+        <div class="qa-answer">Yes! You’ll find notebooks, practical copies, drawing books, and more in Exercise Copy.</div>
+        <div class="qa-related" data-related="place-order"></div>
+    </div>
+
+    <div class="qa-item" id="bengali-books" data-main="true">
+        <div class="qa-question">Do you have Bengali language books? </div>
+        <div class="qa-answer">Yes, we have Bengali and English books. Use the language filter to browse.</div>
+        <div class="qa-related" data-related="request-book,browse-authors"></div>
+    </div>
+
+    <div class="qa-item" id="request-book" data-main="true">
+        <div class="qa-question">Can I request a book you don't have listed? </div>
+        <div class="qa-answer">Can’t find a book? Message us its title, author, and publisher, and we’ll try to find it.</div>
+        <div class="qa-related" data-related="contact-us"></div>
+    </div>
+
+    <div class="qa-item" id="browse-authors" data-main="false">
+        <div class="qa-question">How can I find books by specific authors or publishers? </div>
+        <div class="qa-answer">Browse the Authors page by writer or the Publications page by publisher.</div>
+        <div class="qa-related" data-related="find-book,bengali-books,request-book"></div>
+    </div>
+
+    <div class="qa-item" id="become-seller" data-main="false">
+        <div class="qa-question">How can I become a Readora seller? </div>
+        <div class="qa-answer">Tap the account icon, choose “Become a seller,” and complete the registration with the email OTP.</div>
+        <div class="qa-related" data-related="manage-listings,contact-us"></div>
+    </div>
+
+    <div class="qa-item" id="manage-listings" data-main="false">
+        <div class="qa-question">How can sellers add or update a book? </div>
+        <div class="qa-answer">Sign in to your seller account and use the Seller Panel to add, edit, or delete listings.</div>
+        <div class="qa-related" data-related="become-seller,contact-us"></div>
+    </div>
+
+    <div class="qa-item" id="store-location" data-main="false">
+        <div class="qa-question">Where is Readora located? </div>
+        <div class="qa-answer">We’re in Sajirhat, Madhyamgram, Kolkata 700130. Call or WhatsApp <b>+91 93302 33178</b> or <b>+91 91636 21264</b>.</div>
+        <div class="qa-related" data-related="contact-us"></div>
+    </div>
+
+    <div class="qa-item" id="customer-reviews" data-main="false">
+        <div class="qa-question">How can I leave a review or feedback? </div>
+        <div class="qa-answer">Use the “Share Your Comments” form in the page footer. You can read other feedback on our Reviews page.</div>
+        <div class="qa-related" data-related="contact-us"></div>
+    </div>
+
+    <div class="qa-item" id="return-policy" data-main="true">
+        <div class="qa-question">What is your return or refund policy? </div>
+        <div class="qa-answer">Please contact us with your order details before returning a book. We’ll confirm the available options.</div>
+        <div class="qa-related" data-related="contact-us"></div>
+    </div>
+
+    <div class="qa-item" id="contact-us" data-main="true">
+        <div class="qa-question">How can I contact Readora? </div>
+        <div class="qa-answer">WhatsApp: <b>+91 93302 33178</b> or <b>+91 91636 21264</b><br>Email: <b>readora07@gmail.com</b><br>Instagram: <b>@readorabookshop</b></div>
+        <div class="qa-related" data-related="store-location,customer-reviews"></div>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,23 @@
+/* Readora Shared Theme & Performance Utilities (cached across all storefront pages) */
+:root {
+  --readora-brand-primary: #2c3e50;
+  --readora-brand-accent: #e74c3c;
+}
+.hero-slide-content .hero-slide-title {
+  font-family: 'Merriweather', serif;
+  font-size: 3.2rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  line-height: 1.2;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+@media (max-width: 768px) {
+  .hero-slide-content .hero-slide-title { font-size: 2rem; }
+}
+h1.section-title {
+  text-align: center;
+  font-family: 'Merriweather', serif;
+  font-size: 2.2rem;
+  margin-bottom: 1.5rem;
+  color: var(--dark, #1e293b);
+}

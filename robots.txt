@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /form.html
+Disallow: /log.html
+Disallow: /gs/
+
+Sitemap: https://readora-onlinebookstore.netlify.app/sitemap.xml
