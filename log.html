@@ -226,6 +226,36 @@
         .live-loc-btn { border: 1px solid #cce7dc; background: #eef9f4; color: #1f6b50; font-size: 0.76rem; font-weight: 600; padding: 5px 11px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: background 0.2s; }
         .live-loc-btn:hover { background: #dcf3e9; }
         .live-loc-btn:disabled { opacity: 0.65; cursor: wait; }
+
+        .pw-criteria {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px 10px;
+            margin: 2px 4px 10px;
+            font-size: 0.78rem;
+            color: #64748b;
+            text-align: left;
+        }
+        .pw-rule {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s ease;
+        }
+        .pw-rule i {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+        .pw-rule.met {
+            color: #059669;
+            font-weight: 600;
+        }
+        .pw-rule.met i {
+            color: #10b981;
+            transform: scale(1.08);
+        }
+
         input[type="password"]::-ms-reveal,
         input[type="password"]::-ms-clear { display: none !important; }
         @media (max-width: 1024px) {
@@ -265,7 +295,7 @@
                     <button id="loginBtn" class="btn" onclick="processAction()">Sign in</button>
                     <p class="link" id="forgotLink" onclick="setMode('forgot')">Forgot password?</p>
                     <p class="link hidden" id="loginResend" onclick="resendOtp()">Didn't get it? Resend OTP</p>
-                    <p class="switch" id="loginSwitch">Want to sell on Readora? <b onclick="goSignup()">Become a seller</b></p>
+                    <p class="switch" id="loginSwitch">Want to sell on Readora?<br><b onclick="goSignup()">Become a seller</b></p>
                 </div>
             </div>
 
@@ -319,6 +349,12 @@
                             <i class="fa-solid fa-lock"></i>
                             <input type="password" id="regPass" placeholder="Password (Min 6 chars)" autocomplete="new-password">
                             <i class="fa-solid fa-eye eye" onclick="togglePass('regPass', this)"></i>
+                        </div>
+                        <div class="pw-criteria" id="regPwCriteria" aria-live="polite">
+                            <div class="pw-rule" id="pwRuleUpper"><i class="fa-regular fa-circle"></i><span>1 Capital (A-Z)</span></div>
+                            <div class="pw-rule" id="pwRuleLower"><i class="fa-regular fa-circle"></i><span>1 Small (a-z)</span></div>
+                            <div class="pw-rule" id="pwRuleNum"><i class="fa-regular fa-circle"></i><span>1 Number (0-9)</span></div>
+                            <div class="pw-rule" id="pwRuleSpecial"><i class="fa-regular fa-circle"></i><span>1 Special (!@#$)</span></div>
                         </div>
                     </div>
 
@@ -566,6 +602,9 @@
             phMsg.classList.toggle('show', regPhoneDup);
         }
         if (currentMode === 'signup' && !isOtpSent) {
+            if (!checkPwCriteria(f.pass)) {
+                return Swal.fire('Weak Password', 'Password must contain at least 1 capital letter, 1 small letter, 1 number, and 1 special character.', 'warning');
+            }
             $('regBtn').disabled = regEmailDup || regPhoneDup;
         }
     }
@@ -658,7 +697,7 @@
         $('loginTitle').innerText = mode === 'forgot' ? 'Recover password' : 'Sign in';
         $('loginSwitch').innerHTML = mode === 'forgot'
             ? 'Remembered? <b onclick="setMode(\'login\')">Sign in</b>'
-            : 'Want to sell on Readora? <b onclick="goSignup()">Become a seller</b>';
+            : 'Want to sell on Readora?<br><b onclick="goSignup()">Become a seller</b>';
 
         // sign-up card
         $('signupFields').classList.remove('hidden');
@@ -895,7 +934,7 @@
                     const createdEmail = f.email;
                     const createdPass = f.pass;
                     await Swal.fire('Success', 'Seller account created! Please login.', 'success');
-                    ['regName','regEmail','regPhone','shopName','shopAddress','shopCity','shopPin','regPass'].forEach(id => $(id).value = '');
+                    ['regName','regEmail','regPhone','shopName','shopAddress','shopCity','shopPin','regPass'].forEach(id => $(id).value = ''); checkPwCriteria('');
                     goLogin();
                     setTimeout(() => {
                         if ($('loginEmail')) $('loginEmail').value = createdEmail;
@@ -923,6 +962,37 @@
             setLoading(false);
         }
     }
+
+
+    function checkPwCriteria(pw) {
+        const val = String(pw || '');
+        const rules = {
+            upper: /[A-Z]/.test(val),
+            lower: /[a-z]/.test(val),
+            num: /[0-9]/.test(val),
+            special: /[^A-Za-z0-9\s]/.test(val)
+        };
+        const map = [
+            ['pwRuleUpper', rules.upper],
+            ['pwRuleLower', rules.lower],
+            ['pwRuleNum', rules.num],
+            ['pwRuleSpecial', rules.special]
+        ];
+        map.forEach(([id, ok]) => {
+            const el = $(id);
+            if (!el) return;
+            el.classList.toggle('met', ok);
+            const icon = el.querySelector('i');
+            if (icon) icon.className = ok ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle';
+        });
+        return rules.upper && rules.lower && rules.num && rules.special;
+    }
+
+    (function bindPwCriteria() {
+        const el = $('regPass');
+        if (!el) return;
+        el.addEventListener('input', () => checkPwCriteria(el.value));
+    })();
 
     function setLoading(isLoading) {
         const btn = currentMode === 'signup' ? $('regBtn') : $('loginBtn');
